@@ -1,6 +1,5 @@
 package com.nhom5.toeicbackend;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Disabled("Tạm thời vô hiệu hóa để fix lỗi H2 Database")
 class LuongNghiepVuTest {
 
     @Autowired
@@ -52,12 +51,14 @@ class LuongNghiepVuTest {
                 .andExpect(jsonPath("$.success").value(false));
 
         // 3. Dang nhap -> lay userId
-        String loginJson = mockMvc.perform(post("/api/auth/login")
+        var loginResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"pass_e2e\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("STUDENT"))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn();
+        String loginJson = loginResult.getResponse().getContentAsString();
+        MockHttpSession studentSession = (MockHttpSession) loginResult.getRequest().getSession(false);
         int userId = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Integer.class, email);
         org.junit.jupiter.api.Assertions.assertTrue(loginJson.contains("\"id\":" + userId));
 
@@ -69,6 +70,7 @@ class LuongNghiepVuTest {
 
         // 5. Nop bai
         mockMvc.perform(post("/api/exam/submit")
+                        .session(studentSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"maBaiLam\":1,\"userId\":" + userId + ",\"dsDapAnDaChon\":{\"1\":\"A\",\"2\":\"B\"}}"))
                 .andExpect(status().isOk())
@@ -94,15 +96,18 @@ class LuongNghiepVuTest {
     @Test
     @DisplayName("E2E_03: Admin dang nhap -> them cau hoi -> de thi co them cau")
     void testLuongAdminThemCauHoi() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        MockHttpSession adminSession = (MockHttpSession) mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@gmail.com\",\"password\":\"123456\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value("ADMIN"));
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andReturn().getRequest().getSession(false);
 
-        int truoc = jdbc.queryForObject("SELECT COUNT(*) FROM questions WHERE exam_id = 1", Integer.class);
+        int truoc = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM exams_questions WHERE exam_id = 1", Integer.class);
 
         mockMvc.perform(post("/api/questions")
+                        .session(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"examId":1,"content":"She _____ to work every day.","optionA":"go",
@@ -112,7 +117,7 @@ class LuongNghiepVuTest {
                 .andExpect(status().isOk());
 
         assertEquals(truoc + 1,
-                jdbc.queryForObject("SELECT COUNT(*) FROM questions WHERE exam_id = 1", Integer.class));
+                jdbc.queryForObject("SELECT COUNT(*) FROM exams_questions WHERE exam_id = 1", Integer.class));
 
         // Don dep: cac test nop bai khac gia dinh de 1 co dung 2 cau
         jdbc.update("DELETE FROM questions WHERE content = ?", "She _____ to work every day.");

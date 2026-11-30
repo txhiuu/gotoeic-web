@@ -99,8 +99,8 @@ class BackendTest {
                     "INSERT INTO exams (title, description, duration_minutes) VALUES (?, ?, ?)",
                     uniqueValue, "Dashboard statistics test", 120);
             jdbcTemplate.update(
-                    "INSERT INTO questions (exam_id, content, option_a, option_b, option_c, option_d, correct_answer, explanation, part) "
-                            + "VALUES (1, ?, 'A', 'B', 'C', 'D', 'A', 'Test', 'Part 5')",
+                    "INSERT INTO questions (content, option_a, option_b, option_c, option_d, correct_answer, explanation, part) "
+                            + "VALUES (?, 'A', 'B', 'C', 'D', 'A', 'Test', 'Part 5')",
                     questionContent);
 
             MockHttpSession adminSession = loginAs("admin@gmail.com", "123456");

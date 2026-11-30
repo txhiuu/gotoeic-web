@@ -90,16 +90,15 @@ public class NopBaiServiceImpl implements NopBaiService {
         result.setTotalCorrect(totalCorrect);
         result.setTotalQuestions(totalQuestions);
 
-        // Lưu kết quả và lấy ID (Dùng hàm saveAndGetId đã sửa ở bài trước)
         int resultId = examResultDAO.saveAndGetId(result);
+        if (resultId <= 0) {
+            throw new IllegalStateException("Không thể lưu kết quả bài thi.");
+        }
 
-        // Lưu chi tiết vào bảng thứ 5
-        if (resultId != -1) {
-            for (Question q : questions) {
-                String selected = dsDapAnDaChon.getOrDefault(String.valueOf(q.getId()), "");
-                boolean isCorrect = selected.trim().equalsIgnoreCase(q.getCorrectAnswer().trim());
-                examResultDAO.saveExamResultDetail(resultId, q.getId(), selected, isCorrect);
-            }
+        for (Question q : questions) {
+            String selected = dsDapAnDaChon.getOrDefault(String.valueOf(q.getId()), "");
+            boolean isCorrect = selected.trim().equalsIgnoreCase(q.getCorrectAnswer().trim());
+            examResultDAO.saveExamResultDetail(resultId, q.getId(), selected, isCorrect);
         }
 
         Map<String, Object> res = new HashMap<>();

@@ -139,7 +139,7 @@ class AdminCrudTest {
                 .andExpect(status().isOk());
 
         Integer updatedExamId = jdbcTemplate.queryForObject(
-                "SELECT exam_id FROM questions WHERE id = ?", Integer.class, newQuestionId);
+                "SELECT exam_id FROM exams_questions WHERE question_id = ?", Integer.class, newQuestionId);
         assertEquals(newExamId, updatedExamId);
 
         // 4. Xóa câu hỏi

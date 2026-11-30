@@ -58,14 +58,18 @@ public class ExamResultDAOImpl implements ExamResultDAO {
             return ps;
         }, keyHolder);
 
-        // Sửa lại cách lấy key cho chắc chắn trên PostgreSQL
-        Number key = keyHolder.getKeys() != null ? (Number) keyHolder.getKeys().get("id") : null;
+        Number key = keyHolder.getKeys() == null ? null : keyHolder.getKeys().entrySet().stream()
+                .filter(entry -> "id".equalsIgnoreCase(entry.getKey()))
+                .map(entry -> entry.getValue() instanceof Number number ? number : null)
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .orElse(null);
         return key != null ? key.intValue() : -1;
     }
 
     @Override
     public void saveExamResultDetail(int resultId, int questionId, String selectedAnswer, boolean isCorrect) {
-        String sql = "INSERT INTO exam_result_details (result_id, question_id, selected_answer, is_correct) VALUES (?, ?, ?, ?)";
-        jdbcTemplate.update(sql, resultId, questionId, selectedAnswer, isCorrect);
+        String sql = "INSERT INTO user_exam_details (user_exam_id, questions_id, selected_option, is_correct) VALUES (?, ?, ?, ?)";
+        jdbcTemplate.update(sql, resultId, questionId, selectedAnswer, (short) (isCorrect ? 1 : 0));
     }
 }

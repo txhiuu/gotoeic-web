@@ -45,7 +45,8 @@ public class QuestionController {
         if (validationError != null) {
             return ResponseEntity.badRequest().body(validationError);
         }
-        return questionDAO.addQuestion(q)
+        // GỌI HÀM MỚI VỚI THAM SỐ examId
+        return questionDAO.addQuestion(q, q.getExamId())
                 ? ResponseEntity.ok("Thêm thành công")
                 : ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Thêm thất bại");
     }

@@ -10,7 +10,7 @@ public interface QuestionDAO {
 
     Question getQuestionById(int id);
 
-    boolean addQuestion(Question q);
+    boolean addQuestion(Question q, int examId);
 
     boolean updateQuestion(Question q);
 

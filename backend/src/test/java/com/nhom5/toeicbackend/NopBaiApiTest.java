@@ -1,6 +1,5 @@
 package com.nhom5.toeicbackend;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
@@ -23,11 +23,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Disabled("Tạm thời vô hiệu hóa để fix lỗi H2 Database")
 class NopBaiApiTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    private MockHttpSession loginStudent() throws Exception {
+        return (MockHttpSession) mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"student@gmail.com\",\"password\":\"123456\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getRequest().getSession(false);
+    }
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -47,6 +54,7 @@ class NopBaiApiTest {
         int truoc = demKetQua(2);
 
         mockMvc.perform(post("/api/exam/submit")
+                        .session(loginStudent())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {"1": "A", "2": "a"}}
@@ -63,12 +71,15 @@ class NopBaiApiTest {
         assertEquals(10.0, ((Number) row.get("score")).doubleValue());
         assertEquals(2, ((Number) row.get("total_correct")).intValue());
         assertEquals(2, ((Number) row.get("total_questions")).intValue());
+        assertEquals(2, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM user_exam_details WHERE user_exam_id = ?", Integer.class, row.get("id")));
     }
 
     @Test
     @DisplayName("TC_API_NB_02: Dung 1/2 -> 5 diem, luu dung so cau dung")
     void testNopBaiDungMotNua() throws Exception {
-        mockMvc.perform(post("/api/nopbai/nopBai")
+        mockMvc.perform(post("/api/exam/submit")
+                        .session(loginStudent())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {"1": "A", "2": "C"}}
@@ -88,14 +99,14 @@ class NopBaiApiTest {
         int truoc = demKetQua(2);
 
         mockMvc.perform(post("/api/exam/submit")
+                        .session(loginStudent())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {}}
                                 """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalCorrect").value(0))
-                .andExpect(jsonPath("$.score").value(0.0));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
 
-        assertEquals(truoc + 1, demKetQua(2));
+        assertEquals(truoc, demKetQua(2));
     }
 }

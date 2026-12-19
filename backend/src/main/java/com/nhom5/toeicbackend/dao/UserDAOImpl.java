@@ -3,6 +3,7 @@ package com.nhom5.toeicbackend.dao;
 import com.nhom5.toeicbackend.model.User;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,7 +29,14 @@ public class UserDAOImpl implements UserDAO {
     @Autowired
     private JdbcTemplate jdbcTemplate; // Bắt buộc phải có JdbcTemplate, không dùng required=false
 
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Autowired(required = false)
+    public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
+        if (passwordEncoder != null) {
+            this.passwordEncoder = passwordEncoder;
+        }
+    }
 
     private final RowMapper<User> userRowMapper = (rs, rowNum) -> new User(
             rs.getInt("id"),

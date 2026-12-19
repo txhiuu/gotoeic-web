@@ -126,6 +126,7 @@ public class AuthController {
         ResponseCookie expiredCookie = ResponseCookie.from("JSESSIONID", "")
                 .path("/")
                 .httpOnly(true)
+                .secure(request.isSecure())
                 .sameSite("Lax")
                 .maxAge(0)
                 .build();

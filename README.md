@@ -261,14 +261,14 @@ cd backend
 
 ---
 
-## 8. Tài khoản Demo
+## 8. Khởi tạo Tài khoản Quản trị & Học viên
 
-Trong file schema PostgreSQL [`database/schema/gotoeic.sql`](database/schema/gotoeic.sql) (dòng 511–515, chèn an toàn bằng `ON CONFLICT (email) DO NOTHING`), hai tài khoản khởi tạo dưới đây được seed sẵn vào bảng `users` khi bạn chạy `gotoeic.sql` trên PostgreSQL:
+File schema PostgreSQL [`database/schema/gotoeic.sql`](database/schema/gotoeic.sql) **không còn seed sẵn tài khoản hoặc mật khẩu mặc định yếu**. Khi khởi tạo môi trường mới:
 
-- **Quản trị viên (`ADMIN`):** `admin@gmail.com` / `123456`
-- **Học viên (`STUDENT`):** `student@gmail.com` / `123456`
+- **Quản trị viên (`ADMIN`):** Thiết lập hai biến môi trường `BOOTSTRAP_ADMIN_EMAIL` và `BOOTSTRAP_ADMIN_PASSWORD` (tối thiểu 8 ký tự gồm cả chữ và số/ký tự đặc biệt, tùy chọn `BOOTSTRAP_ADMIN_NAME`) trước khi khởi chạy Backend. Thành phần [`AdminBootstrapInitializer`](backend/src/main/java/com/nhom5/toeicbackend/config/AdminBootstrapInitializer.java) sẽ tự động tạo tài khoản `ADMIN` bằng mật khẩu được băm `BCrypt` qua `PasswordEncoder` **chỉ khi tài khoản chưa tồn tại** (bỏ qua an toàn nếu thiếu biến môi trường hoặc tài khoản đã có trong database, không ghi đè mật khẩu cũ).
+- **Học viên (`STUDENT`):** Người dùng tự đăng ký trực tiếp trên Website tại `/register` (`POST /api/auth/register`), hệ thống kiểm tra độ mạnh mật khẩu và băm `BCrypt` trước khi lưu vào PostgreSQL.
 
-*(Hệ thống hỗ trợ xác thực mật khẩu starter trong lần đăng nhập đầu và tự động nâng cấp sang BCrypt trong PostgreSQL qua `UserDAOImpl.checkLogin`. Không sử dụng dữ liệu test H2 [`backend/src/test/resources/data.sql`](backend/src/test/resources/data.sql) cho PostgreSQL thật; nếu bỏ qua bước seed user hoặc muốn thêm tài khoản học viên mới, có thể đăng ký trực tiếp tại `/register`. Cần đổi mật khẩu hoặc tạo tài khoản riêng khi triển khai thực tế.)*
+*(Không sử dụng dữ liệu test H2 [`backend/src/test/resources/data.sql`](backend/src/test/resources/data.sql) để import vào PostgreSQL thật.)*
 
 ---
 

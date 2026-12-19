@@ -3,6 +3,7 @@ package com.nhom5.toeicbackend.controller;
 import com.nhom5.toeicbackend.config.AuthSessionHelper;
 import com.nhom5.toeicbackend.dao.MediaAssetDAO;
 import com.nhom5.toeicbackend.model.MediaAsset;
+import com.nhom5.toeicbackend.service.MediaStorageService;
 import com.nhom5.toeicbackend.service.SessionAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -51,6 +52,9 @@ public class AdminMediaController {
 
     @Autowired(required = false)
     private SessionAuthService sessionAuthService;
+
+    @Autowired(required = false)
+    private MediaStorageService mediaStorageService;
 
     public AdminMediaController(MediaAssetDAO mediaAssetDAO) {
         this.mediaAssetDAO = mediaAssetDAO;
@@ -126,17 +130,13 @@ public class AdminMediaController {
                 + UUID.randomUUID().toString().replace("-", "").substring(0, 16)
                 + "." + validated.extension();
         String subFolder = mediaType.equals("IMAGE") ? "images" : "audio";
-        Path targetDir = Paths.get(uploadDir, "toeic-media", subFolder).toAbsolutePath().normalize();
-        Path targetFile = targetDir.resolve(storageFileName).normalize();
-        if (!targetFile.startsWith(targetDir)) {
-            return error(HttpStatus.BAD_REQUEST, "Tên tệp lưu trữ không hợp lệ.");
-        }
+        String objectKey = "toeic-media/" + subFolder + "/" + storageFileName;
 
         try {
-            Files.createDirectories(targetDir);
-            Files.copy(file.getInputStream(), targetFile, StandardCopyOption.REPLACE_EXISTING);
+            storePhysicalFile(objectKey, Paths.get(uploadDir, "toeic-media", subFolder, storageFileName),
+                    validated.bytes(), validated.normalizedMime());
         } catch (IOException ex) {
-            deleteQuietly(targetFile);
+            deleteObjectQuietly(objectKey, Paths.get(uploadDir, "toeic-media", subFolder, storageFileName));
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể ghi tệp media lên máy chủ.");
         }
 
@@ -158,7 +158,7 @@ public class AdminMediaController {
                     "asset", toAdminAssetMap(saved, 0L)
             ));
         } catch (Exception ex) {
-            deleteQuietly(targetFile);
+            deleteObjectQuietly(objectKey, Paths.get(uploadDir, "toeic-media", subFolder, storageFileName));
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu thông tin media vào CSDL.");
         }
     }
@@ -200,18 +200,13 @@ public class AdminMediaController {
         String subFolder = "IMAGE".equalsIgnoreCase(existing.getMediaType()) ? "images" : "audio";
         String newFileName = prefix + UUID.randomUUID().toString().replace("-", "").substring(0, 16) + "." + validated.extension();
         String newFilePath = "/api/media/files/" + newFileName;
-
-        Path targetDir = Paths.get(uploadDir, "toeic-media", subFolder).toAbsolutePath().normalize();
-        Path newDiskPath = targetDir.resolve(newFileName).normalize();
-        if (!newDiskPath.startsWith(targetDir)) {
-            return error(HttpStatus.BAD_REQUEST, "Đường dẫn lưu trữ mới không hợp lệ.");
-        }
+        String newObjectKey = "toeic-media/" + subFolder + "/" + newFileName;
+        Path newDiskPath = Paths.get(uploadDir, "toeic-media", subFolder, newFileName);
 
         try {
-            Files.createDirectories(targetDir);
-            Files.copy(file.getInputStream(), newDiskPath, StandardCopyOption.REPLACE_EXISTING);
+            storePhysicalFile(newObjectKey, newDiskPath, validated.bytes(), validated.normalizedMime());
         } catch (IOException ex) {
-            deleteQuietly(newDiskPath);
+            deleteObjectQuietly(newObjectKey, newDiskPath);
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu tệp media thay thế.");
         }
 
@@ -228,7 +223,7 @@ public class AdminMediaController {
             mediaAssetDAO.updateAsset(existing);
             mediaAssetDAO.replaceFilePathReferences(oldFilePath, newFilePath);
         } catch (Exception ex) {
-            deleteQuietly(newDiskPath);
+            deleteObjectQuietly(newObjectKey, newDiskPath);
             throw ex;
         }
 
@@ -282,11 +277,11 @@ public class AdminMediaController {
 
     private ValidatedUpload validateUploadFile(MultipartFile file, String mediaType) {
         if (file == null || file.isEmpty()) {
-            return new ValidatedUpload(null, null, "Vui lòng chọn tệp để tải lên (tệp không được rỗng).");
+            return new ValidatedUpload(null, null, null, "Vui lòng chọn tệp để tải lên (tệp không được rỗng).");
         }
         long maxBytes = "IMAGE".equals(mediaType) ? MAX_IMAGE_BYTES : MAX_AUDIO_BYTES;
         if (file.getSize() > maxBytes) {
-            return new ValidatedUpload(null, null, "IMAGE".equals(mediaType)
+            return new ValidatedUpload(null, null, null, "IMAGE".equals(mediaType)
                     ? "Dung lượng ảnh tối đa 5MB."
                     : "Dung lượng audio tối đa 15MB.");
         }
@@ -298,11 +293,11 @@ public class AdminMediaController {
                 : "";
         if ("IMAGE".equals(mediaType)) {
             if (!IMAGE_EXTENSIONS.contains(ext)) {
-                return new ValidatedUpload(null, null, "Định dạng ảnh không hợp lệ (chỉ hỗ trợ .jpg, .jpeg, .png, .webp).");
+                return new ValidatedUpload(null, null, null, "Định dạng ảnh không hợp lệ (chỉ hỗ trợ .jpg, .jpeg, .png, .webp).");
             }
         } else {
             if (!AUDIO_EXTENSIONS.contains(ext)) {
-                return new ValidatedUpload(null, null, "Định dạng audio không hợp lệ (chỉ hỗ trợ .mp3, .wav, .ogg, .m4a, .webm).");
+                return new ValidatedUpload(null, null, null, "Định dạng audio không hợp lệ (chỉ hỗ trợ .mp3, .wav, .ogg, .m4a, .webm).");
             }
         }
 
@@ -310,34 +305,35 @@ public class AdminMediaController {
         String cleanMime = rawMime.contains(";") ? rawMime.substring(0, rawMime.indexOf(';')).trim() : rawMime;
         if ("IMAGE".equals(mediaType)) {
             if (!cleanMime.startsWith("image/") || cleanMime.contains("svg")) {
-                return new ValidatedUpload(null, null, "MIME type của ảnh không hợp lệ hoặc không được hỗ trợ.");
+                return new ValidatedUpload(null, null, null, "MIME type của ảnh không hợp lệ hoặc không được hỗ trợ.");
             }
         } else {
             if (!cleanMime.startsWith("audio/") && !"video/webm".equals(cleanMime)) {
-                return new ValidatedUpload(null, null, "MIME type của audio không hợp lệ.");
+                return new ValidatedUpload(null, null, null, "MIME type của audio không hợp lệ.");
             }
             if ("video/webm".equals(cleanMime)) {
                 cleanMime = "audio/webm";
             }
         }
 
+        byte[] allBytes;
         byte[] headerBytes;
         try {
-            byte[] all = file.getBytes();
-            int len = Math.min(all.length, 16);
+            allBytes = file.getBytes();
+            int len = Math.min(allBytes.length, 16);
             headerBytes = new byte[len];
-            System.arraycopy(all, 0, headerBytes, 0, len);
+            System.arraycopy(allBytes, 0, headerBytes, 0, len);
         } catch (IOException ex) {
-            return new ValidatedUpload(null, null, "Không thể đọc nội dung tệp tải lên.");
+            return new ValidatedUpload(null, null, null, "Không thể đọc nội dung tệp tải lên.");
         }
 
         if (!matchesMagicHeader(headerBytes, mediaType, ext)) {
-            return new ValidatedUpload(null, null,
+            return new ValidatedUpload(null, null, null,
                     "Nội dung tệp thực tế không khớp với định dạng " + ext.toUpperCase(Locale.ROOT) + ".");
         }
 
         String resolvedExt = "jpeg".equals(ext) ? "jpg" : ext;
-        return new ValidatedUpload(resolvedExt, cleanMime, null);
+        return new ValidatedUpload(resolvedExt, cleanMime, allBytes, null);
     }
 
     private boolean matchesMagicHeader(byte[] bytes, String mediaType, String ext) {
@@ -378,6 +374,28 @@ public class AdminMediaController {
         return filePath != null && filePath.startsWith("/api/media/files/");
     }
 
+    private void storePhysicalFile(String objectKey, Path fallbackLocalPath, byte[] bytes, String contentType) throws IOException {
+        if (mediaStorageService != null) {
+            mediaStorageService.store(objectKey, bytes, contentType);
+            return;
+        }
+        Path baseDir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path target = fallbackLocalPath.toAbsolutePath().normalize();
+        if (!target.startsWith(baseDir)) {
+            throw new IOException("Đường dẫn lưu trữ không hợp lệ.");
+        }
+        Files.createDirectories(target.getParent());
+        Files.write(target, bytes);
+    }
+
+    private void deleteObjectQuietly(String objectKey, Path fallbackLocalPath) {
+        if (mediaStorageService != null) {
+            mediaStorageService.deleteQuietly(objectKey);
+            return;
+        }
+        deleteQuietly(fallbackLocalPath);
+    }
+
     private void deleteManagedPhysicalFile(String filePath, String mediaType) {
         if (!isManagedUploadPath(filePath)) {
             return;
@@ -387,6 +405,11 @@ public class AdminMediaController {
             return;
         }
         String subFolder = "IMAGE".equalsIgnoreCase(mediaType) ? "images" : "audio";
+        String objectKey = "toeic-media/" + subFolder + "/" + fileName;
+        if (mediaStorageService != null) {
+            mediaStorageService.deleteQuietly(objectKey);
+            return;
+        }
         Path dir = Paths.get(uploadDir, "toeic-media", subFolder).toAbsolutePath().normalize();
         Path resolved = dir.resolve(fileName).normalize();
         if (resolved.startsWith(dir)) {
@@ -437,6 +460,6 @@ public class AdminMediaController {
         return ResponseEntity.status(status).body(body);
     }
 
-    private record ValidatedUpload(String extension, String normalizedMime, String errorMessage) {
+    private record ValidatedUpload(String extension, String normalizedMime, byte[] bytes, String errorMessage) {
     }
 }

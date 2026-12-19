@@ -505,12 +505,9 @@ SET question_type = CASE
 END
 WHERE question_type IS NULL;
 
--- Default starter users, exam and 2 starter Part 5 questions (idempotent)
-INSERT INTO users (email, password, full_name, role, is_active)
-VALUES
-    ('admin@gmail.com', '123456', 'Quan Tri Vien', 'ADMIN', TRUE),
-    ('student@gmail.com', '123456', 'Nguyen Van Sinh Vien', 'STUDENT', TRUE)
-ON CONFLICT (email) DO NOTHING;
+-- Admin accounts are NOT seeded with plaintext/default passwords in SQL.
+-- Provision initial Admin at startup via BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD (BCrypt).
+-- Default starter exam and 2 starter Part 5 questions (idempotent)
 
 INSERT INTO exams (title, description, duration_minutes, is_public)
 SELECT 'Đề thi thử TOEIC Full Test 01', 'Đề thi thử sát với đề thi thật, gồm 200 câu.', 120, TRUE

@@ -3,6 +3,7 @@ package com.nhom5.toeicbackend.controller;
 import com.nhom5.toeicbackend.dao.*;
 import com.nhom5.toeicbackend.dto.JsonUtil;
 import com.nhom5.toeicbackend.model.*;
+import com.nhom5.toeicbackend.service.MediaStorageService;
 import com.nhom5.toeicbackend.service.SessionAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -54,6 +55,9 @@ public class SpeakingWritingController {
 
     @Autowired(required = false)
     private SessionAuthService sessionAuthService;
+
+    @Autowired(required = false)
+    private MediaStorageService mediaStorageService;
 
     @PostMapping(value = "/speaking/upload-recording", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> uploadSpeakingRecording(
@@ -107,52 +111,64 @@ public class SpeakingWritingController {
 
         String normalizedAttempt = normalizeAttemptKey(attemptKey, examId);
         String storageFileName = "spk_u" + authenticatedUserId + "_e" + examId + "_q" + questionId + "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12) + "." + ext;
-        Path dirPath = Paths.get(uploadDir, "speaking-recordings").toAbsolutePath().normalize();
+        String objectKey = "speaking-recordings/" + storageFileName;
         try {
-            Files.createDirectories(dirPath);
-            Path targetPath = dirPath.resolve(storageFileName).normalize();
-            if (!targetPath.startsWith(dirPath)) {
-                return error(HttpStatus.BAD_REQUEST, "Tên tệp không hợp lệ.");
+            if (mediaStorageService != null) {
+                mediaStorageService.store(objectKey, file.getBytes(), cleanMime);
+            } else {
+                Path dirPath = Paths.get(uploadDir, "speaking-recordings").toAbsolutePath().normalize();
+                Files.createDirectories(dirPath);
+                Path targetPath = dirPath.resolve(storageFileName).normalize();
+                if (!targetPath.startsWith(dirPath)) {
+                    return error(HttpStatus.BAD_REQUEST, "Tên tệp không hợp lệ.");
+                }
+                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
             }
-            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
             return error(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu tệp ghi âm trên máy chủ.");
         }
 
         String audioUrl = "/api/media/recordings/" + storageFileName;
 
-        MediaAsset asset = new MediaAsset();
-        asset.setAssetCode("REC_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16));
-        asset.setMediaType("RECORDING");
-        asset.setFilePath(audioUrl);
-        asset.setMimeType(cleanMime);
-        asset.setFileSize(file.getSize());
-        asset.setDurationSeconds(durationSeconds);
-        asset.setUploadedBy(authenticatedUserId);
-        mediaAssetDAO.save(asset);
+        try {
+            MediaAsset asset = new MediaAsset();
+            asset.setAssetCode("REC_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16));
+            asset.setMediaType("RECORDING");
+            asset.setFilePath(audioUrl);
+            asset.setMimeType(cleanMime);
+            asset.setFileSize(file.getSize());
+            asset.setDurationSeconds(durationSeconds);
+            asset.setUploadedBy(authenticatedUserId);
+            mediaAssetDAO.save(asset);
 
-        SpeakingSubmission sub = new SpeakingSubmission();
-        sub.setUserId(authenticatedUserId);
-        sub.setExamId(examId);
-        sub.setQuestionId(questionId);
-        sub.setAttemptKey(normalizedAttempt);
-        sub.setAudioUrl(audioUrl);
-        sub.setStorageFileName(storageFileName);
-        sub.setMimeType(cleanMime);
-        sub.setFileSize(file.getSize());
-        sub.setDurationSeconds(durationSeconds != null ? Math.max(0, durationSeconds) : 0);
-        SpeakingSubmission saved = speakingSubmissionDAO.upsert(sub);
+            SpeakingSubmission sub = new SpeakingSubmission();
+            sub.setUserId(authenticatedUserId);
+            sub.setExamId(examId);
+            sub.setQuestionId(questionId);
+            sub.setAttemptKey(normalizedAttempt);
+            sub.setAudioUrl(audioUrl);
+            sub.setStorageFileName(storageFileName);
+            sub.setMimeType(cleanMime);
+            sub.setFileSize(file.getSize());
+            sub.setDurationSeconds(durationSeconds != null ? Math.max(0, durationSeconds) : 0);
+            SpeakingSubmission saved = speakingSubmissionDAO.upsert(sub);
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("success", true);
-        body.put("message", "Lưu bản ghi Speaking thành công!");
-        body.put("recordingId", saved.getId());
-        body.put("questionId", questionId);
-        body.put("attemptKey", normalizedAttempt);
-        body.put("audioUrl", audioUrl);
-        body.put("durationSeconds", saved.getDurationSeconds());
-        body.put("fileSize", saved.getFileSize());
-        return ResponseEntity.ok(body);
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("success", true);
+            body.put("message", "Lưu bản ghi Speaking thành công!");
+            body.put("recordingId", saved.getId());
+            body.put("questionId", questionId);
+            body.put("attemptKey", normalizedAttempt);
+            body.put("audioUrl", audioUrl);
+            body.put("durationSeconds", saved.getDurationSeconds());
+            body.put("fileSize", saved.getFileSize());
+            return ResponseEntity.ok(body);
+        } catch (RuntimeException ex) {
+            if (mediaStorageService != null) {
+                mediaStorageService.deleteQuietly(objectKey);
+            }
+            throw ex;
+        }
     }
 
     @PostMapping("/writing/save-draft")

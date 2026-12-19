@@ -19,6 +19,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.util.Arrays;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -68,8 +69,17 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        String[] origins = allowedOriginPatterns == null
+                ? new String[0]
+                : Arrays.stream(allowedOriginPatterns)
+                        .map(s -> s == null ? "" : s.trim())
+                        .filter(s -> !s.isEmpty())
+                        .toArray(String[]::new);
+        if (origins.length == 0) {
+            return;
+        }
         registry.addMapping("/api/**")
-                .allowedOriginPatterns(allowedOriginPatterns)
+                .allowedOriginPatterns(origins)
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("Content-Type", "Authorization", "Accept", "X-Requested-With", AuthSessionHelper.CSRF_HEADER_NAME)
                 .exposedHeaders("X-Total-Count")

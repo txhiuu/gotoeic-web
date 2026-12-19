@@ -1,0 +1,31 @@
+# Git & IDE metadata
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+
+# Local secrets & environment files
+.env
+.env.*
+*.log
+
+# Local database backups & dev upload files (never bake into production image)
+backups/
+uploads/
+backend/uploads/
+**/application.properties
+**/application-local.properties
+
+# Build outputs (rebuilt cleanly in multi-stage Dockerfile)
+frontend/node_modules/
+frontend/dist/
+backend/target/
+backend/src/main/resources/static/
+
+# Documentation & local PowerShell QA scripts
+docs/
+scripts/
+README.md
+render.yaml

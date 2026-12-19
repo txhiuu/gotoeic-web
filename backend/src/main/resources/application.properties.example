@@ -7,9 +7,12 @@ spring.datasource.hikari.maximum-pool-size=10
 spring.datasource.hikari.minimum-idle=2
 spring.datasource.hikari.connection-timeout=30000
 
+server.port=${PORT:8080}
+
 spring.servlet.multipart.max-file-size=${APP_MAX_UPLOAD_SIZE:15MB}
 spring.servlet.multipart.max-request-size=${APP_MAX_REQUEST_SIZE:20MB}
 app.upload.dir=${APP_UPLOAD_DIR:uploads}
+app.storage.provider=${STORAGE_PROVIDER:local}
 
 server.servlet.session.cookie.http-only=true
 server.servlet.session.cookie.same-site=lax
@@ -28,6 +31,11 @@ app.auth.strict-email-check=${APP_AUTH_STRICT_EMAIL_CHECK:false}
 app.auth.dev-expose-reset-link=${APP_AUTH_DEV_EXPOSE_RESET_LINK:false}
 app.auth.reset-max-requests-per-window=${APP_AUTH_RESET_MAX_REQUESTS:5}
 app.auth.frontend-base-url=${APP_AUTH_FRONTEND_BASE_URL:}
+
+# Khoi tao tai khoan Admin ban dau qua bien moi truong (chi tao neu chua ton tai)
+app.bootstrap.admin.email=${BOOTSTRAP_ADMIN_EMAIL:}
+app.bootstrap.admin.password=${BOOTSTRAP_ADMIN_PASSWORD:}
+app.bootstrap.admin.full-name=${BOOTSTRAP_ADMIN_NAME:GoToeic Administrator}
 
 # Cau hinh SMTP WP-4B (KHONG ghi mat khau that vao file nay)
 app.mail.enabled=${APP_MAIL_ENABLED:false}

@@ -6,6 +6,7 @@ import com.nhom5.toeicbackend.dao.SpeakingSubmissionDAO;
 import com.nhom5.toeicbackend.model.MediaAsset;
 import com.nhom5.toeicbackend.model.SpeakingSubmission;
 import com.nhom5.toeicbackend.model.User;
+import com.nhom5.toeicbackend.service.MediaStorageService;
 import com.nhom5.toeicbackend.service.SessionAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -41,6 +43,9 @@ public class MediaController {
 
     @Autowired(required = false)
     private SessionAuthService sessionAuthService;
+
+    @Autowired(required = false)
+    private MediaStorageService mediaStorageService;
 
     @GetMapping("/recordings/{fileName}")
     public ResponseEntity<Resource> streamSpeakingRecording(
@@ -77,9 +82,9 @@ public class MediaController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        Path baseDir = Paths.get(uploadDir, "speaking-recordings").toAbsolutePath().normalize();
-        Path filePath = baseDir.resolve(fileName).normalize();
-        if (!filePath.startsWith(baseDir) || !Files.exists(filePath) || !Files.isRegularFile(filePath)) {
+        String objectKey = "speaking-recordings/" + fileName;
+        Optional<Resource> resourceOpt = loadStoredResource(objectKey, Paths.get(uploadDir, "speaking-recordings", fileName));
+        if (resourceOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
@@ -92,11 +97,10 @@ public class MediaController {
             mediaType = MediaType.parseMediaType("audio/webm");
         }
 
-        Resource resource = new FileSystemResource(filePath);
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .header(HttpHeaders.CACHE_CONTROL, "private, max-age=3600")
-                .body(resource);
+                .body(resourceOpt.get());
     }
 
     @GetMapping("/files/{fileName}")
@@ -118,9 +122,9 @@ public class MediaController {
         }
 
         String subFolder = "IMAGE".equalsIgnoreCase(type) ? "images" : "audio";
-        Path baseDir = Paths.get(uploadDir, "toeic-media", subFolder).toAbsolutePath().normalize();
-        Path filePath = baseDir.resolve(fileName).normalize();
-        if (!filePath.startsWith(baseDir) || !Files.exists(filePath) || !Files.isRegularFile(filePath)) {
+        String objectKey = "toeic-media/" + subFolder + "/" + fileName;
+        Optional<Resource> resourceOpt = loadStoredResource(objectKey, Paths.get(uploadDir, "toeic-media", subFolder, fileName));
+        if (resourceOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
@@ -136,6 +140,22 @@ public class MediaController {
                 .contentType(mediaType)
                 .header("X-Content-Type-Options", "nosniff")
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
-                .body(new FileSystemResource(filePath));
+                .body(resourceOpt.get());
+    }
+
+    private Optional<Resource> loadStoredResource(String objectKey, Path fallbackLocalPath) {
+        if (mediaStorageService != null) {
+            try {
+                return mediaStorageService.loadResource(objectKey);
+            } catch (IOException ex) {
+                return Optional.empty();
+            }
+        }
+        Path baseDir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path normalized = fallbackLocalPath.toAbsolutePath().normalize();
+        if (!normalized.startsWith(baseDir) || !Files.exists(normalized) || !Files.isRegularFile(normalized)) {
+            return Optional.empty();
+        }
+        return Optional.of(new FileSystemResource(normalized));
     }
 }

@@ -23,6 +23,6 @@ public class OpenApiConfig {
                         .title("GoToeic API")
                         .version("2.0.0")
                         .description("API Website ôn luyện & thi thử TOEIC 4 kỹ năng (GoToeic): Auth/HttpSession/CSRF, Mock Test 01, Practice, Speaking/Writing, Admin Management, Analytics & Excel Import/Export."))
-                .servers(List.of(new Server().url("http://localhost:8080").description("Local / Windows 11")));
+                .servers(List.of(new Server().url("/").description("Same-Origin API Server")));
     }
 }

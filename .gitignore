@@ -8,4 +8,9 @@ node_modules/
 .idea/
 target/
 backend/target/
-gotoeic.sql
+.env
+.env.local
+**/application-local.properties
+backups/
+uploads/
+backend/uploads/

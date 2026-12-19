@@ -192,8 +192,7 @@ class BackendTest {
         int soLanTruoc = JsonPath.read(truoc, "$.total");
 
         // Nộp bài: đúng cả 2 câu
-        mockMvc.perform(post("/api/exam/submit")
-                        .session(studentSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, studentSession, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {"1": "A", "2": "A"}}
@@ -222,19 +221,19 @@ class BackendTest {
         String body = """
                 {"examId":1,"dsDapAnDaChon":{"1":"A","2":"-"}}
                 """;
-        mockMvc.perform(post("/api/exam/submit").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/exam/submit")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isUnauthorized());
 
         MockHttpSession studentSession = loginAs("student@gmail.com", "123456");
-        mockMvc.perform(post("/api/exam/submit").session(studentSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, studentSession, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"examId\":1,\"userId\":1,\"dsDapAnDaChon\":{\"1\":\"A\"}}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(post("/api/exam/submit").session(studentSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, studentSession, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"examId\":1,\"dsDapAnDaChon\":{\"1\":\"-\",\"2\":\"-\"}}"))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(post("/api/exam/submit").session(studentSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, studentSession, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -256,10 +255,6 @@ class BackendTest {
     }
 
     private MockHttpSession loginAs(String email, String password) throws Exception {
-        return (MockHttpSession) mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getRequest().getSession(false);
+        return CsrfTestSupport.loginWithCsrf(mockMvc, email, password);
     }
 }

@@ -30,7 +30,7 @@ class LoginTest {
                 {"email": "student@gmail.com", "password": "123456"}
                 """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/login"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
@@ -49,7 +49,7 @@ class LoginTest {
                 {"email": "other@gmail.com", "password": "123456"}
                 """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/login"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isUnauthorized())

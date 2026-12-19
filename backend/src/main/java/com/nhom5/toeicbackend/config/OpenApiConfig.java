@@ -21,8 +21,8 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("GoToeic API")
-                        .version("1.0.0")
-                        .description("API website on luyen TOEIC - Nhom 5: dang nhap/dang ky, de thi, cau hoi, nop bai & cham diem."))
-                .servers(List.of(new Server().url("http://localhost:8080").description("Local")));
+                        .version("2.0.0")
+                        .description("API Website ôn luyện & thi thử TOEIC 4 kỹ năng (GoToeic): Auth/HttpSession/CSRF, Mock Test 01, Practice, Speaking/Writing, Admin Management, Analytics & Excel Import/Export."))
+                .servers(List.of(new Server().url("http://localhost:8080").description("Local / Windows 11")));
     }
 }

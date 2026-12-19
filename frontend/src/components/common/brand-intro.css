@@ -1,0 +1,80 @@
+@keyframes gt-intro-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gt-intro-line {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes gt-intro-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.gt-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overscroll-behavior: contain;
+  touch-action: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gt-intro-overlay--fading {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gt-intro-badge {
+  animation: gt-intro-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gt-intro-divider {
+  transform-origin: center;
+  animation: gt-intro-line 650ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.gt-intro-subtitle {
+  animation: gt-intro-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.gt-intro-progress {
+  transform-origin: left center;
+  animation: gt-intro-bar 2500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-intro-badge,
+  .gt-intro-divider,
+  .gt-intro-subtitle,
+  .gt-intro-progress {
+    animation: none;
+  }
+
+  .gt-intro-overlay {
+    transition: opacity 250ms ease, visibility 250ms ease;
+  }
+}

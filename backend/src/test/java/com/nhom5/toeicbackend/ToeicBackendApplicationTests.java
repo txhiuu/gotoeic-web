@@ -55,15 +55,15 @@ class ToeicBackendApplicationTests {
         String testEmail = "test_sv_" + System.currentTimeMillis() + "@gmail.com";
         Map<String, String> regReq = new HashMap<>();
         regReq.put("email", testEmail);
-        regReq.put("password", "123456");
+        regReq.put("password", "MatKhau123");
         regReq.put("fullName", "Sinh Viên Test");
 
         ResponseEntity<?> resp = authController.register(regReq);
         assertEquals(200, resp.getStatusCode().value());
-        assertTrue(userDAO.checkLogin(testEmail, "123456"));
+        assertTrue(userDAO.checkLogin(testEmail, "MatKhau123"));
         String storedPassword = jdbcTemplate.queryForObject(
                 "SELECT password FROM users WHERE email = ?", String.class, testEmail);
-        assertNotEquals("123456", storedPassword);
+        assertNotEquals("MatKhau123", storedPassword);
         assertTrue(storedPassword.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$"));
     }
 

@@ -7,6 +7,9 @@ public class Exam {
     private String title;
     private String description;
     private Integer durationMinutes = 120;
+    private Boolean isPublic = true;
+    private Integer createdBy;
+    private String examCode;
     private Timestamp createdAt;
 
     public Exam() {}
@@ -27,6 +30,12 @@ public class Exam {
     public void setDescription(String description) { this.description = description; }
     public Integer getDurationMinutes() { return durationMinutes; }
     public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+    public Boolean getIsPublic() { return isPublic; }
+    public void setIsPublic(Boolean isPublic) { this.isPublic = isPublic; }
+    public Integer getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Integer createdBy) { this.createdBy = createdBy; }
+    public String getExamCode() { return examCode; }
+    public void setExamCode(String examCode) { this.examCode = examCode; }
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 
@@ -36,4 +45,3 @@ public class Exam {
     public Timestamp getCreated_at() { return createdAt; }
     public void setCreated_at(Timestamp created_at) { this.createdAt = created_at; }
 }
-

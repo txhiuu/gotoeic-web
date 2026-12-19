@@ -12,6 +12,8 @@ public class User {
     private String role = "STUDENT";
     private boolean isActive = true;
     private Timestamp createdAt;
+    private String resetToken;
+    private Timestamp resetTokenExpiresAt;
 
     public User() {}
 
@@ -25,7 +27,6 @@ public class User {
         this.createdAt = createdAt;
     }
 
-    // Các hàm Getter và Setter (Hỗ trợ cả camelCase trên GitHub và snake_case trên Class Diagram)
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getEmail() { return email; }
@@ -41,6 +42,12 @@ public class User {
     public void setIsActive(boolean isActive) { this.isActive = isActive; }
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    @JsonIgnore
+    public String getResetToken() { return resetToken; }
+    public void setResetToken(String resetToken) { this.resetToken = resetToken; }
+    @JsonIgnore
+    public Timestamp getResetTokenExpiresAt() { return resetTokenExpiresAt; }
+    public void setResetTokenExpiresAt(Timestamp resetTokenExpiresAt) { this.resetTokenExpiresAt = resetTokenExpiresAt; }
 
     // Aliases khớp với Class Diagram
     public String getFull_name() { return fullName; }

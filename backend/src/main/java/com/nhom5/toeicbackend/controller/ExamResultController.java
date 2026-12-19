@@ -3,8 +3,16 @@ package com.nhom5.toeicbackend.controller;
 import com.nhom5.toeicbackend.dao.ExamDAO;
 import com.nhom5.toeicbackend.dao.ExamResultDAO;
 import com.nhom5.toeicbackend.dao.UserDAO;
+import com.nhom5.toeicbackend.dto.HistorySummaryDto;
+import com.nhom5.toeicbackend.dto.ReviewQuestionDto;
+import com.nhom5.toeicbackend.dto.ReviewStimulusDto;
 import com.nhom5.toeicbackend.model.Exam;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.nhom5.toeicbackend.model.ExamResult;
+import com.nhom5.toeicbackend.model.User;
+import com.nhom5.toeicbackend.service.NopBaiServiceImpl;
+import com.nhom5.toeicbackend.service.SessionAuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,15 +21,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /**
- * API Lịch sử làm bài (bảng exam_results).
+ * API Lịch sử làm bài (bảng exam_results & user_exam_details).
  *
- *  GET  /api/history?userId={id}  -> danh sách lịch sử của 1 học viên (mới nhất trước)
- *  GET  /api/history/{id}         -> chi tiết 1 lần làm bài
- *  POST /api/history              -> lưu 1 kết quả làm bài
+ *  GET  /api/history?userId={id}&examType=&skill=  -> danh sách lịch sử của 1 học viên
+ *  GET  /api/history/{id}                          -> chi tiết 1 lần làm bài + câu trả lời/lời giải
+ *  GET  /api/history/{id}/details                  -> payload đầy đủ mở lại màn hình Review
+ *
+ * Lưu ý bảo mật (WP-B): Đã gỡ bỏ endpoint POST /api/history để ngăn client tự ghi
+ * score/totalCorrect/totalQuestions vào Database. Mọi kết quả chỉ được tạo qua POST /api/exam/submit.
  */
 @RestController
 @RequestMapping("/api/history")
-@CrossOrigin(originPatterns = "*", allowCredentials = "true")
 public class ExamResultController {
 
     @Autowired
@@ -33,29 +43,46 @@ public class ExamResultController {
     @Autowired
     private UserDAO userDAO;
 
-    // ===================== GET: danh sách lịch sử =====================
+    @Autowired(required = false)
+    private NopBaiServiceImpl nopBaiServiceImpl;
+
+    @Autowired(required = false)
+    private SessionAuthService sessionAuthService;
+
     @GetMapping
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Danh sách lịch sử làm bài của học viên hiện tại",
+            content = @io.swagger.v3.oas.annotations.media.Content(
+                    schema = @Schema(implementation = HistoryListSchema.class)
+            )
+    )
     public ResponseEntity<?> layLichSu(
-            @RequestParam("userId") int userId,
-            @SessionAttribute(value = "userId", required = false) Integer authenticatedUserId) {
+            @RequestParam(value = "userId", required = false) Integer requestedUserId,
+            @RequestParam(value = "examType", required = false) String examType,
+            @RequestParam(value = "skill", required = false) String skill,
+            HttpServletRequest request) {
+        Integer authenticatedUserId = resolveActiveUserId(request);
         if (authenticatedUserId == null) {
-            return loi(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để xem lịch sử làm bài.");
+            return loi(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập hoặc phiên đã hết hạn để xem lịch sử làm bài.");
         }
-        if (authenticatedUserId != userId) {
+        if (requestedUserId != null && !authenticatedUserId.equals(requestedUserId)) {
             return loi(HttpStatus.FORBIDDEN, "Bạn chỉ có thể xem lịch sử của tài khoản mình.");
         }
-        if (userDAO.findById(userId).isEmpty()) {
-            return loi(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng có id = " + userId);
-        }
+        int userId = authenticatedUserId;
 
-        List<ExamResult> ketQua = examResultDAO.findByUserId(userId);
-        Map<Integer, String> tenDe = new HashMap<>(); // tránh truy vấn lại cùng 1 đề
+        boolean hasFilter = (examType != null && !examType.isBlank() && !"ALL".equalsIgnoreCase(examType))
+                || (skill != null && !skill.isBlank() && !"ALL".equalsIgnoreCase(skill));
+        List<ExamResult> ketQua = hasFilter
+                ? examResultDAO.findByUserIdFiltered(userId, examType, skill)
+                : examResultDAO.findByUserId(userId);
+        Map<Integer, String> tenDe = new HashMap<>();
 
-        List<Map<String, Object>> ds = new ArrayList<>();
+        List<HistorySummaryDto> ds = new ArrayList<>();
         for (ExamResult r : ketQua) {
             String title = tenDe.computeIfAbsent(r.getExamId(),
                     id -> examDAO.findById(id).map(Exam::getTitle).orElse("Đề thi #" + id));
-            ds.add(toJson(r, title));
+            ds.add(toSummaryDto(r, title));
         }
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -66,13 +93,48 @@ public class ExamResultController {
         return ResponseEntity.ok(body);
     }
 
-    // ===================== GET: chi tiết 1 lần làm bài =====================
     @GetMapping("/{id}")
     public ResponseEntity<?> layChiTiet(
             @PathVariable("id") int id,
-            @SessionAttribute(value = "userId", required = false) Integer authenticatedUserId) {
+            HttpServletRequest request) {
+        return buildHistoryDetailResponse(id, resolveActiveUserId(request), false);
+    }
+
+    @GetMapping("/{id}/details")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "Chi tiết bài làm đã SUBMITTED kèm ReviewQuestionDto & ReviewStimulusDto",
+            content = @io.swagger.v3.oas.annotations.media.Content(
+                    schema = @Schema(implementation = ReviewDetailSchema.class)
+            )
+    )
+    public ResponseEntity<?> layChiTietDayDu(
+            @PathVariable("id") int id,
+            HttpServletRequest request) {
+        return buildHistoryDetailResponse(id, resolveActiveUserId(request), true);
+    }
+
+    private Integer resolveActiveUserId(HttpServletRequest request) {
+        if (sessionAuthService != null) {
+            return sessionAuthService.resolveActiveSessionUserId(request);
+        }
+        if (request == null || request.getSession(false) == null) {
+            return null;
+        }
+        Object val = request.getSession(false).getAttribute("userId");
+        if (!(val instanceof Integer uid)) {
+            return null;
+        }
+        Optional<User> opt = userDAO.findById(uid);
+        if (opt.isEmpty() || !opt.get().getIsActive()) {
+            return null;
+        }
+        return uid;
+    }
+
+    private ResponseEntity<?> buildHistoryDetailResponse(int id, Integer authenticatedUserId, boolean includeFullReview) {
         if (authenticatedUserId == null) {
-            return loi(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để xem lịch sử làm bài.");
+            return loi(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập hoặc phiên đã hết hạn để xem lịch sử làm bài.");
         }
         Optional<ExamResult> opt = examResultDAO.findById(id);
         if (opt.isEmpty()) {
@@ -82,116 +144,80 @@ public class ExamResultController {
         if (!authenticatedUserId.equals(r.getUserId())) {
             return loi(HttpStatus.FORBIDDEN, "Bạn chỉ có thể xem lịch sử của tài khoản mình.");
         }
+        if (r.getStatus() == null || !"SUBMITTED".equalsIgnoreCase(r.getStatus().trim())) {
+            return loi(HttpStatus.FORBIDDEN, "Bài thi chưa được nộp hoàn tất nên chưa thể xem đáp án và lời giải.");
+        }
         String title = examDAO.findById(r.getExamId()).map(Exam::getTitle).orElse("Đề thi #" + r.getExamId());
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("success", true);
-        body.put("result", toJson(r, title));
+        body.put("examTitle", title);
+        body.put("result", toSummaryDto(r, title));
+        body.put("durationSeconds", r.getDurationSeconds());
+
+        if (nopBaiServiceImpl != null) {
+            Map<String, Object> reviewPayload = nopBaiServiceImpl.buildResponseFromExistingResult(r);
+            if (includeFullReview) {
+                body.putAll(reviewPayload);
+                body.put("examTitle", title);
+                body.put("result", toSummaryDto(r, title));
+                body.put("durationSeconds", r.getDurationSeconds());
+            } else {
+                body.put("details", reviewPayload.get("details"));
+                body.put("partBreakdown", reviewPayload.get("partBreakdown"));
+            }
+        } else {
+            body.put("details", examResultDAO.findDetailsByResultId(r.getId()));
+        }
         return ResponseEntity.ok(body);
     }
 
-    // ===================== POST: lưu lịch sử =====================
-    /**
-     * Body: {"userId": 2, "examId": 1, "totalCorrect": 1, "totalQuestions": 2, "score": 5.0}
-     * "score" (thang 10) có thể bỏ trống -> tự tính từ totalCorrect / totalQuestions.
-     */
-    @PostMapping
-    public ResponseEntity<?> luuLichSu(
-            @RequestBody Map<String, Object> req,
-            @SessionAttribute(value = "userId", required = false) Integer authenticatedUserId) {
-        if (authenticatedUserId == null) {
-            return loi(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để lưu lịch sử làm bài.");
-        }
-        Integer userId = soNguyen(req.get("userId"));
-        Integer examId = soNguyen(req.get("examId"));
-        Integer totalCorrect = soNguyen(req.get("totalCorrect"));
-        Integer totalQuestions = soNguyen(req.get("totalQuestions"));
-
-        if (userId == null || examId == null || totalCorrect == null || totalQuestions == null) {
-            return loi(HttpStatus.BAD_REQUEST, "Thiếu hoặc sai kiểu dữ liệu: userId, examId, totalCorrect, totalQuestions là bắt buộc (số nguyên).");
-        }
-        if (!authenticatedUserId.equals(userId)) {
-            return loi(HttpStatus.FORBIDDEN, "Không thể lưu lịch sử thay cho tài khoản khác.");
-        }
-        if (totalQuestions <= 0 || totalCorrect < 0 || totalCorrect > totalQuestions) {
-            return loi(HttpStatus.BAD_REQUEST, "Số câu không hợp lệ: cần 0 <= totalCorrect <= totalQuestions và totalQuestions > 0.");
-        }
-        if (userDAO.findById(userId).isEmpty()) {
-            return loi(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng có id = " + userId);
-        }
-        if (examDAO.findById(examId).isEmpty()) {
-            return loi(HttpStatus.NOT_FOUND, "Không tìm thấy đề thi có id = " + examId);
-        }
-
-        Double score = soThuc(req.get("score"));
-        if (req.get("score") != null && score == null) {
-            return loi(HttpStatus.BAD_REQUEST, "score phải là số.");
-        }
-        if (score == null) {
-            score = Math.round((double) totalCorrect / totalQuestions * 100.0) / 10.0; // thang 10, 1 chữ số thập phân
-        }
-        if (score < 0 || score > 10) {
-            return loi(HttpStatus.BAD_REQUEST, "score phải nằm trong khoảng 0 - 10.");
-        }
-
-        ExamResult r = new ExamResult();
-        r.setUserId(userId);
-        r.setExamId(examId);
-        r.setTotalCorrect(totalCorrect);
-        r.setTotalQuestions(totalQuestions);
-        r.setScore(score);
-
-        if (examResultDAO.saveAndGetId(r) <= 0) {
-            return loi(HttpStatus.INTERNAL_SERVER_ERROR, "Lưu lịch sử làm bài thất bại!");
-        }
-
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("success", true);
-        body.put("message", "Lưu lịch sử làm bài thành công!");
-        body.put("userId", userId);
-        body.put("examId", examId);
-        body.put("score", score);
-        body.put("totalCorrect", totalCorrect);
-        body.put("totalQuestions", totalQuestions);
-        return ResponseEntity.status(HttpStatus.CREATED).body(body);
+    private HistorySummaryDto toSummaryDto(ExamResult r, String examTitle) {
+        return new HistorySummaryDto(
+                r.getId(),
+                r.getUserId(),
+                r.getExamId(),
+                examTitle,
+                r.getScore(),
+                r.getTotalCorrect(),
+                r.getTotalQuestions(),
+                r.getSubmittedAt(),
+                r.getExamType(),
+                r.getSectionMode(),
+                r.getSkill(),
+                r.getSelectedParts(),
+                r.getDurationSeconds(),
+                r.getListeningToeicScore(),
+                r.getReadingToeicScore(),
+                r.getStatus()
+        );
     }
 
-    // ===================== Hàm phụ =====================
-    private Map<String, Object> toJson(ExamResult r, String examTitle) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("id", r.getId());
-        m.put("userId", r.getUserId());
-        m.put("examId", r.getExamId());
-        m.put("examTitle", examTitle);
-        m.put("score", r.getScore());
-        m.put("totalCorrect", r.getTotalCorrect());
-        m.put("totalQuestions", r.getTotalQuestions());
-        m.put("submittedAt", r.getSubmittedAt());
-        return m;
-    }
+    private record HistoryListSchema(
+            boolean success,
+            int userId,
+            int total,
+            List<HistorySummaryDto> history
+    ) {}
+
+    private record ReviewDetailSchema(
+            boolean success,
+            int resultId,
+            int examId,
+            String examTitle,
+            HistorySummaryDto result,
+            double score,
+            int scoreToeic,
+            int totalCorrect,
+            int totalQuestions,
+            List<ReviewQuestionDto> reviewQuestions,
+            List<ReviewStimulusDto> reviewStimuli
+    ) {}
 
     private ResponseEntity<Map<String, Object>> loi(HttpStatus status, String message) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("success", false);
         body.put("message", message);
         return ResponseEntity.status(status).body(body);
-    }
-
-    /** Nhận cả 2 và "2"; trả null nếu không phải số nguyên. */
-    private static Integer soNguyen(Object v) {
-        if (v instanceof Integer i) return i;
-        if (v instanceof Long l && l >= Integer.MIN_VALUE && l <= Integer.MAX_VALUE) return l.intValue();
-        if (v instanceof String s) {
-            try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { return null; }
-        }
-        return null;
-    }
-
-    private static Double soThuc(Object v) {
-        if (v instanceof Number n) return n.doubleValue();
-        if (v instanceof String s) {
-            try { return Double.parseDouble(s.trim()); } catch (NumberFormatException e) { return null; }
-        }
-        return null;
     }
 }

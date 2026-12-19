@@ -10,6 +10,23 @@ public class ExamResult {
     private int totalCorrect;
     private int totalQuestions;
     private Timestamp submittedAt;
+    private String examType = "MOCK";
+    private String status = "SUBMITTED";
+    private Timestamp startedAt;
+    private Integer durationSeconds;
+    private String part;
+    private Integer topicId;
+    private Integer levelId;
+    private String submissionId;
+    private String skill;
+    private String sectionMode = "FULL_TEST";
+    private String selectedParts;
+    private Integer correctListening;
+    private Integer totalListening;
+    private Integer correctReading;
+    private Integer totalReading;
+    private Integer listeningToeicScore;
+    private Integer readingToeicScore;
 
     public ExamResult() {}
 
@@ -37,6 +54,40 @@ public class ExamResult {
     public void setTotalQuestions(int totalQuestions) { this.totalQuestions = totalQuestions; }
     public Timestamp getSubmittedAt() { return submittedAt; }
     public void setSubmittedAt(Timestamp submittedAt) { this.submittedAt = submittedAt; }
+    public String getExamType() { return examType; }
+    public void setExamType(String examType) { this.examType = examType; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public Timestamp getStartedAt() { return startedAt; }
+    public void setStartedAt(Timestamp startedAt) { this.startedAt = startedAt; }
+    public Integer getDurationSeconds() { return durationSeconds; }
+    public void setDurationSeconds(Integer durationSeconds) { this.durationSeconds = durationSeconds; }
+    public String getPart() { return part; }
+    public void setPart(String part) { this.part = part; }
+    public Integer getTopicId() { return topicId; }
+    public void setTopicId(Integer topicId) { this.topicId = topicId; }
+    public Integer getLevelId() { return levelId; }
+    public void setLevelId(Integer levelId) { this.levelId = levelId; }
+    public String getSubmissionId() { return submissionId; }
+    public void setSubmissionId(String submissionId) { this.submissionId = submissionId; }
+    public String getSkill() { return skill; }
+    public void setSkill(String skill) { this.skill = skill; }
+    public String getSectionMode() { return sectionMode; }
+    public void setSectionMode(String sectionMode) { this.sectionMode = sectionMode; }
+    public String getSelectedParts() { return selectedParts; }
+    public void setSelectedParts(String selectedParts) { this.selectedParts = selectedParts; }
+    public Integer getCorrectListening() { return correctListening; }
+    public void setCorrectListening(Integer correctListening) { this.correctListening = correctListening; }
+    public Integer getTotalListening() { return totalListening; }
+    public void setTotalListening(Integer totalListening) { this.totalListening = totalListening; }
+    public Integer getCorrectReading() { return correctReading; }
+    public void setCorrectReading(Integer correctReading) { this.correctReading = correctReading; }
+    public Integer getTotalReading() { return totalReading; }
+    public void setTotalReading(Integer totalReading) { this.totalReading = totalReading; }
+    public Integer getListeningToeicScore() { return listeningToeicScore; }
+    public void setListeningToeicScore(Integer listeningToeicScore) { this.listeningToeicScore = listeningToeicScore; }
+    public Integer getReadingToeicScore() { return readingToeicScore; }
+    public void setReadingToeicScore(Integer readingToeicScore) { this.readingToeicScore = readingToeicScore; }
 
     // Aliases khớp với Class Diagram
     public int getUser_id() { return userId; }
@@ -50,4 +101,3 @@ public class ExamResult {
     public Timestamp getSubmitted_at() { return submittedAt; }
     public void setSubmitted_at(Timestamp submitted_at) { this.submittedAt = submitted_at; }
 }
-

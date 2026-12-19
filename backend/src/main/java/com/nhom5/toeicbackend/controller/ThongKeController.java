@@ -11,7 +11,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
-@CrossOrigin(originPatterns = "*", allowCredentials = "true")
 public class ThongKeController {
 
     private final ThongKeDAO dashboardStatisticsDAO;

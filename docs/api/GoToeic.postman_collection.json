@@ -1,0 +1,860 @@
+{
+  "info": {
+    "name": "GoToeic API - WP-8.1 QA Smoke Test Collection",
+    "description": "API Smoke Test Collection (Postman v2.1) cho GoToeic Website (Java 21 + Spring Boot 4.1.2 + HttpSession + CSRF X-CSRF-TOKEN).\n\nPHAM VI & AN TOAN DU LIEU:\n1. Day la bo API Smoke Test (29 request tieu bieu, KHONG thay the toan bo 100 operations trong openapi.json hay 52 test case UI trong QA_TEST_CASES.md).\n2. CHI CHAY tren Backend dang ket noi database QA rieng (toeic_web_qa). TUYET DOI KHONG chay Collection nay voi database phat trien toeic_web_db.\n3. Dien mat khau thu nghiem >= 8 ky tu va tai khoan QA vao Collection Variables truoc khi chay (KHONG commit secret that len Git).\n4. Bat Cookie Jar mac dinh cua Postman de tu dong giu cookie JSESSIONID.\n5. Thu tu Folder 0 -> 1 -> 2 -> 3 duoc thiet ke de chay tuan tu: Student giu session suot Folder 1 & 2, Logout o cuoi Folder 2, sau do Admin dang nhap o Folder 3.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "studentEmail", "value": "student_qa@example.com" },
+    { "key": "studentPassword", "value": "<QA_STUDENT_PASSWORD>" },
+    { "key": "adminEmail", "value": "admin_qa@example.com" },
+    { "key": "adminPassword", "value": "<QA_ADMIN_PASSWORD>" },
+    { "key": "examId", "value": "1" },
+    { "key": "questionId", "value": "1" },
+    { "key": "submissionId", "value": "" },
+    { "key": "historyId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "0. Security - CSRF Bootstrap & Negative Checks",
+      "item": [
+        {
+          "name": "0.1 Get CSRF Token (GET /api/auth/csrf)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "csrf"]
+            },
+            "description": "Khoi tao HttpSession (cookie JSESSIONID) va lay X-CSRF-TOKEN hop le truoc moi request POST/PUT/PATCH/DELETE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('csrfToken present', () => pm.expect(j.csrfToken).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('csrfToken', j.csrfToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.2 Negative Test - POST Login without CSRF (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected 403 without X-CSRF-TOKEN', () => pm.response.to.have.status(403));",
+                  "pm.test('csrfError=true', () => pm.expect(pm.response.json().csrfError).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.3 Negative Test - POST Login with Invalid CSRF (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "invalid-csrf-token-123" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected 403 with invalid X-CSRF-TOKEN', () => pm.response.to.have.status(403));",
+                  "pm.test('csrfError=true', () => pm.expect(pm.response.json().csrfError).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Auth & Account - Student Session Flow (WP-2 & WP-4)",
+      "item": [
+        {
+          "name": "1.1 Register Student (Use fresh studentEmail on toeic_web_qa)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"QA Test Student\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            },
+            "description": "Dang ky tai khoan Student moi tren toeic_web_qa (mat khau >= 8 ky tu). Neu email da ton tai tu lan chay truoc, doi bien {{studentEmail}} hoac bo qua buoc nay."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register 200 on new QA email (or 400 if email already registered)', () => pm.expect([200, 400]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Login Student (POST /api/auth/login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Password hidden', () => pm.expect(j.user.password).to.be.undefined);",
+                  "pm.test('Role present', () => pm.expect(j.role).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Refresh CSRF Token After Login (GET /api/auth/csrf)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "csrf"]
+            },
+            "description": "AuthSessionHelper xoay csrfToken khi dang nhap; goi dong bo GET /api/auth/csrf giup Postman lay chinh xac token moi ma khong bi race condition."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Rotated csrfToken saved', () => pm.expect(j.csrfToken).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('csrfToken', j.csrfToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Get Current Session User (GET /api/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 authenticated', () => pm.response.to.have.status(200));",
+                  "pm.test('authenticated=true', () => pm.expect(pm.response.json().authenticated).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.5 Get Profile (GET /api/auth/profile)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json().user || {};",
+                  "pm.test('No password/resetToken leaked', () => { pm.expect(u.password).to.be.undefined; pm.expect(u.resetToken).to.be.undefined; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.6 Update Profile (PUT /api/auth/profile)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "profile"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"QA Test Student Updated\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated fullName returned', () => pm.expect(pm.response.json().user.fullName).to.eql('QA Test Student Updated'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.7 Forgot Password - Anti-Enumeration Check (POST /api/auth/forgot-password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/forgot-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "forgot-password"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nonexistent_qa_user@example.com\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Neutral 200 response on nonexistent email', () => pm.response.to.have.status(200));",
+                  "pm.test('No raw token returned', () => pm.expect(pm.response.text()).to.not.include('token='));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Student Exam, Practice, Submit & Session History (WP-2 & WP-5)",
+      "item": [
+        {
+          "name": "2.1 List Public Exams (GET /api/exams -> sets {{examId}})",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/exams?page=1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exams"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('At least 1 public exam returned', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+                  "const mt01 = list.find(e => e.examCode === 'GOTOEIC_MOCK_TEST_01') || list[0];",
+                  "if (mt01 && mt01.id) pm.collectionVariables.set('examId', String(mt01.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Get Public Exam Detail - Answer Masked (GET /api/exams/{{examId}})",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/exams/{{examId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exams", "{{examId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const qs = pm.response.json().questions || [];",
+                  "pm.test('Questions present', () => pm.expect(qs.length).to.be.above(0));",
+                  "pm.test('correctAnswer and explanation masked', () => {",
+                  "  pm.expect(qs[0].correctAnswer).to.be.undefined;",
+                  "  pm.expect(qs[0].explanation).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Start Practice Session (POST /api/practice/start -> sets {{questionId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/practice/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "practice", "start"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examId\": {{examId}},\n  \"parts\": [\"Part 5\"],\n  \"limit\": 5,\n  \"timed\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('mode=PRACTICE', () => pm.expect(j.mode).to.eql('PRACTICE'));",
+                  "const qs = j.questions || [];",
+                  "pm.test('Practice questions returned', () => pm.expect(qs.length).to.be.above(0));",
+                  "pm.test('Answers still masked in practice', () => pm.expect(qs[0].correctAnswer).to.be.undefined);",
+                  "if (qs.length > 0 && qs[0].id) pm.collectionVariables.set('questionId', String(qs[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 Submit Practice Attempt (POST /api/exam/submit -> sets {{historyId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/exam/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exam", "submit"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examId\": {{examId}},\n  \"sectionMode\": \"PRACTICE\",\n  \"skill\": \"READING\",\n  \"selectedParts\": [\"Part 5\"],\n  \"questionIds\": [{{questionId}}],\n  \"answers\": {\n    \"{{questionId}}\": \"A\"\n  },\n  \"submissionId\": \"{{submissionId}}\",\n  \"durationSeconds\": 10\n}"
+            },
+            "description": "Nop 1 cau Practice Part 5 vao database QA (toeic_web_qa) kem submissionId dong de kiem tra cham diem, luu user_exam_details va lay {{historyId}} cho buoc tiep theo."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const subId = 'qa_pm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);",
+                  "pm.collectionVariables.set('submissionId', subId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Submit succeeded with resultId', () => { pm.expect(j.success).to.eql(true); pm.expect(j.resultId).to.be.a('number'); });",
+                  "if (j.resultId) pm.collectionVariables.set('historyId', String(j.resultId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.5 Verify Idempotent Replay (POST /api/exam/submit with same {{submissionId}})",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/exam/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "exam", "submit"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examId\": {{examId}},\n  \"sectionMode\": \"PRACTICE\",\n  \"skill\": \"READING\",\n  \"selectedParts\": [\"Part 5\"],\n  \"questionIds\": [{{questionId}}],\n  \"answers\": {\n    \"{{questionId}}\": \"A\"\n  },\n  \"submissionId\": \"{{submissionId}}\",\n  \"durationSeconds\": 10\n}"
+            },
+            "description": "Gui lai chinh submissionId tu buoc 2.4 de xac minh Backend khong tao ban ghi exam_results trung lap."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('duplicateIgnored=true', () => pm.expect(j.duplicateIgnored).to.eql(true));",
+                  "pm.test('Same resultId returned', () => pm.expect(String(j.resultId)).to.eql(pm.collectionVariables.get('historyId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.6 Get Own History via HttpSession (GET /api/history)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "history"]
+            },
+            "description": "Khong gui ?userId= tu Client; ExamResultController tu dong xac dinh nguoi dung qua HttpSession JSESSIONID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const h = pm.response.json().history || [];",
+                  "pm.test('History contains at least 1 row', () => pm.expect(h.length).to.be.above(0));",
+                  "if (h.length > 0 && h[0].id) pm.collectionVariables.set('historyId', String(h[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7 Get History Full Review Details (GET /api/history/{{historyId}}/details)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/history/{{historyId}}/details",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "history", "{{historyId}}", "details"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('details present', () => pm.expect(j.details).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.8 Logout Student (POST /api/auth/logout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.9 Refresh Anonymous CSRF Token After Logout (GET /api/auth/csrf)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "csrf"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('csrfToken', pm.response.json().csrfToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Console, Analytics & Export Smoke Checks (WP-6 & WP-7)",
+      "item": [
+        {
+          "name": "3.1 Login Admin (POST /api/auth/login)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('role = ADMIN', () => pm.expect(j.role).to.eql('ADMIN'));",
+                  "pm.test('Password hidden', () => pm.expect(j.user.password).to.be.undefined);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Refresh Admin CSRF Token After Login (GET /api/auth/csrf)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/csrf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "csrf"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('csrfToken', pm.response.json().csrfToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Admin Users List (GET /api/users)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items || [];",
+                  "if (items.length > 0) {",
+                  "  pm.test('No sensitive fields in user DTO', () => {",
+                  "    pm.expect(items[0].password).to.be.undefined;",
+                  "    pm.expect(items[0].resetToken).to.be.undefined;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Admin Questions Paged (GET /api/admin/questions/paged)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/questions/paged?page=1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "questions", "paged"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.5 Admin Exams Paged (GET /api/admin/exams)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/exams?page=1&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "exams"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6 Admin Analytics Summary (GET /api/admin/analytics/summary)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics/summary?preset=ALL&skill=ALL",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "analytics", "summary"],
+              "query": [
+                { "key": "preset", "value": "ALL" },
+                { "key": "skill", "value": "ALL" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.7 Download Excel Import Template (GET /api/admin/import-export/template)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/import-export/template",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "import-export", "template"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.8 Export Questions CSV Safe (GET /api/admin/export/questions?format=csv)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/export/questions?format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "export", "questions"],
+              "query": [{ "key": "format", "value": "csv" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.9 Export Analytics XLSX (GET /api/admin/export/analytics?format=xlsx)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/export/analytics?format=xlsx&preset=ALL",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "export", "analytics"],
+              "query": [
+                { "key": "format", "value": "xlsx" },
+                { "key": "preset", "value": "ALL" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.10 Logout Admin (POST /api/auth/logout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-TOKEN", "value": "{{csrfToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

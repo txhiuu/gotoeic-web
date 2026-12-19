@@ -1,0 +1,4928 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "GoToeic API",
+    "description" : "API Website ôn luyện & thi thử TOEIC 4 kỹ năng (GoToeic): Auth/HttpSession/CSRF, Mock Test 01, Practice, Speaking/Writing, Admin Management, Analytics & Excel Import/Export.",
+    "version" : "2.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Local / Windows 11"
+  } ],
+  "tags" : [ {
+    "name" : "Student Statistics & Leaderboard",
+    "description" : "Thống kê tiến độ học tập cá nhân và bảng xếp hạng TOEIC L&R"
+  } ],
+  "paths" : {
+    "/api/questions/{id}" : {
+      "get" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "getById",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Chi tiết 1 câu hỏi công khai (LearnerQuestionDto) hoặc AdminQuestionDto nếu là ADMIN",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LearnerQuestionDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/{examId}/draft" : {
+      "get" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "getDraft",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "draftKey",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "FULL_TEST_ALL"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "saveDraft",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/{examId}/draft" : {
+      "get" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "getDraft_1",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "draftKey",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "FULL_TEST_ALL"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "saveDraft_1",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exams/{id}" : {
+      "get" : {
+        "tags" : [ "exam-controller" ],
+        "operationId" : "getById_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "parts",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Chi tiết đề thi công khai kèm câu hỏi & stimulus an toàn (ẩn đáp án)",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "exam-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Exam"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "exam-controller" ],
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/profile" : {
+      "get" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "updateProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/topics/{id}" : {
+      "put" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "updateTopic",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "deleteTopic",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stimuli/{id}" : {
+      "get" : {
+        "tags" : [ "stimulus-controller" ],
+        "operationId" : "getStimulusDetail",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "stimulus-controller" ],
+        "operationId" : "updateStimulus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "stimulus-controller" ],
+        "operationId" : "deleteStimulus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parts/{id}" : {
+      "put" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "updatePart",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "deletePart",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/levels/{id}" : {
+      "put" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "updateLevel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "deleteLevel",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}" : {
+      "get" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "getAdminExamDetail",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "updateExamMetadata",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "deleteExam",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/sections" : {
+      "put" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "updateExamSections",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/questions/order" : {
+      "put" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "replaceCompositionOrOrder",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/composition" : {
+      "put" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "replaceCompositionOrOrder_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/questions" : {
+      "get" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "getAll",
+        "parameters" : [ {
+          "name" : "part",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "topicId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "levelId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Danh sách câu hỏi công khai (LearnerQuestionDto) hoặc AdminQuestionDto nếu đã xác thực ADMIN",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LearnerQuestionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "add",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/practice/start" : {
+      "post" : {
+        "tags" : [ "practice-controller" ],
+        "operationId" : "startPractice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Khởi tạo phiên luyện tập với câu hỏi & stimulus an toàn cho người học",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PracticeStartResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/writing/save-draft" : {
+      "post" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "saveWritingDraft",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/writing/save-draft" : {
+      "post" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "saveWritingDraft_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/speaking/upload-recording" : {
+      "post" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "uploadSpeakingRecording",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "questionId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "attemptKey",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "durationSeconds",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/speaking/upload-recording" : {
+      "post" : {
+        "tags" : [ "speaking-writing-controller" ],
+        "operationId" : "uploadSpeakingRecording_1",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "questionId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "attemptKey",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "durationSeconds",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/submit" : {
+      "post" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "nopBai",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/nopBai" : {
+      "post" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "nopBai_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/nopBai" : {
+      "post" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "nopBai_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/submit" : {
+      "post" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "nopBai_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exams" : {
+      "get" : {
+        "tags" : [ "exam-controller" ],
+        "operationId" : "getAll_1",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Danh sách đề thi công khai",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExamSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "exam-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Exam"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dangnhap/kiemTraDangNhap" : {
+      "post" : {
+        "tags" : [ "dang-nhap-controller" ],
+        "operationId" : "kiemTraDangNhap",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dang-nhap/kiemTraDangNhap" : {
+      "post" : {
+        "tags" : [ "dang-nhap-controller" ],
+        "operationId" : "kiemTraDangNhap_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dangnhap/dangKy" : {
+      "post" : {
+        "tags" : [ "dang-nhap-controller" ],
+        "operationId" : "dangKy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dang-nhap/dangKy" : {
+      "post" : {
+        "tags" : [ "dang-nhap-controller" ],
+        "operationId" : "dangKy_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "resetPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "logout",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "forgotPassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : {
+                  "type" : "string"
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/change-password" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/topics" : {
+      "get" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "listTopics",
+        "parameters" : [ {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "createTopic",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stimuli" : {
+      "get" : {
+        "tags" : [ "stimulus-controller" ],
+        "operationId" : "listStimuli",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "partId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "stimulusType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "stimulus-controller" ],
+        "operationId" : "createStimulus",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parts" : {
+      "get" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "listParts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "createPart",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/media/{id}/replace" : {
+      "post" : {
+        "tags" : [ "admin-media-controller" ],
+        "operationId" : "replaceMedia",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "confirmReplace",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "altText",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "durationSeconds",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/media/upload" : {
+      "post" : {
+        "tags" : [ "admin-media-controller" ],
+        "operationId" : "uploadMedia",
+        "parameters" : [ {
+          "name" : "mediaType",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "altText",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "assetCode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "durationSeconds",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/levels" : {
+      "get" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "listLevels",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "category-admin-controller" ],
+        "operationId" : "createLevel",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/import-export/validate" : {
+      "post" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "validateImport",
+        "parameters" : [ {
+          "name" : "duplicatePolicy",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "REJECT"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/import-export/confirm" : {
+      "post" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "confirmImport",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams" : {
+      "get" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "listAdminExams",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "isPublic",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "createExam",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/questions" : {
+      "post" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "addQuestionsToExam",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}/status" : {
+      "patch" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "updateUserStatus",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/visibility" : {
+      "patch" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "updateVisibility",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "object",
+                "additionalProperties" : { }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users" : {
+      "get" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "getUsers",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "role",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "isActive",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}" : {
+      "get" : {
+        "tags" : [ "user-controller" ],
+        "operationId" : "getUserById",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats/me" : {
+      "get" : {
+        "tags" : [ "Student Statistics & Leaderboard" ],
+        "summary" : "Lấy thống kê tiến độ học tập cá nhân của người dùng đang đăng nhập",
+        "operationId" : "getMyStats",
+        "parameters" : [ {
+          "name" : "period",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "all"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Thống kê tổng quan, kỹ năng, Part và xu hướng",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentStatsDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Tham số period không hợp lệ",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiMessageDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Chưa đăng nhập hoặc phiên không hợp lệ",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiMessageDto"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Từ chối truy cập thống kê của tài khoản khác",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiMessageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/layThongTinNopBai/{examId}" : {
+      "get" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "layThongTinNopBai",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Thông tin đề thi và câu hỏi an toàn cho người học",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/layThongTinNopBai/{examId}" : {
+      "get" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "layThongTinNopBai_1",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Thông tin đề thi và câu hỏi an toàn cho người học",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nopbai/info/{examId}" : {
+      "get" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "layThongTinNopBai_2",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Thông tin đề thi và câu hỏi an toàn cho người học",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam/info/{examId}" : {
+      "get" : {
+        "tags" : [ "nop-bai-controller" ],
+        "operationId" : "layThongTinNopBai_3",
+        "parameters" : [ {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Thông tin đề thi và câu hỏi an toàn cho người học",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExamInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media/recordings/{fileName}" : {
+      "get" : {
+        "tags" : [ "media-controller" ],
+        "operationId" : "streamSpeakingRecording",
+        "parameters" : [ {
+          "name" : "fileName",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sessionUserId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media/files/{fileName}" : {
+      "get" : {
+        "tags" : [ "media-controller" ],
+        "operationId" : "serveUploadedMediaAsset",
+        "parameters" : [ {
+          "name" : "fileName",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leaderboard" : {
+      "get" : {
+        "tags" : [ "Student Statistics & Leaderboard" ],
+        "summary" : "Lấy bảng xếp hạng điểm TOEIC L&R Mock Test của học viên đang hoạt động",
+        "operationId" : "getLeaderboard",
+        "parameters" : [ {
+          "name" : "limit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Danh sách xếp hạng Top N",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeaderboardResponseDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Tham số limit không hợp lệ",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiMessageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history" : {
+      "get" : {
+        "tags" : [ "exam-result-controller" ],
+        "operationId" : "layLichSu",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "examType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Danh sách lịch sử làm bài của học viên hiện tại",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HistoryListSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history/{id}" : {
+      "get" : {
+        "tags" : [ "exam-result-controller" ],
+        "operationId" : "layChiTiet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/history/{id}/details" : {
+      "get" : {
+        "tags" : [ "exam-result-controller" ],
+        "operationId" : "layChiTietDayDu",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Chi tiết bài làm đã SUBMITTED kèm ReviewQuestionDto & ReviewStimulusDto",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewDetailSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categories/public" : {
+      "get" : {
+        "tags" : [ "practice-controller" ],
+        "operationId" : "getPublicCategories",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password/validate" : {
+      "get" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "validateResetToken",
+        "parameters" : [ {
+          "name" : "token",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me" : {
+      "get" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/csrf" : {
+      "get" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "csrf",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/statistics" : {
+      "get" : {
+        "tags" : [ "thong-ke-controller" ],
+        "operationId" : "getStatistics",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "integer",
+                    "format" : "int64"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/questions" : {
+      "get" : {
+        "tags" : [ "admin-content-controller" ],
+        "operationId" : "getAllQuestionsForAdmin",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminQuestionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/questions/{id}" : {
+      "get" : {
+        "tags" : [ "admin-content-controller" ],
+        "operationId" : "getQuestionByIdForAdmin",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/questions/paged" : {
+      "get" : {
+        "tags" : [ "admin-content-controller" ],
+        "operationId" : "getQuestionsPagedForAdmin",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "part",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "topicId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "levelId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "questionType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/media" : {
+      "get" : {
+        "tags" : [ "admin-media-controller" ],
+        "operationId" : "listMediaAssets",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 10
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "mediaType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/import-export/template" : {
+      "get" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "downloadImportTemplate",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/export/questions" : {
+      "get" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "exportQuestions",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "xlsx"
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "part",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "topicId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "levelId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "questionType",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/export/exams" : {
+      "get" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "exportExams",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "xlsx"
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "isPublic",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/export/analytics" : {
+      "get" : {
+        "tags" : [ "admin-import-export-controller" ],
+        "operationId" : "exportAnalytics",
+        "parameters" : [ {
+          "name" : "format",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "xlsx"
+          }
+        }, {
+          "name" : "preset",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        }, {
+          "name" : "startDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/preview" : {
+      "get" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "getSafeExamPreview",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/analytics/summary" : {
+      "get" : {
+        "tags" : [ "admin-analytics-controller" ],
+        "operationId" : "getSummary",
+        "parameters" : [ {
+          "name" : "preset",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        }, {
+          "name" : "startDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/analytics/questions" : {
+      "get" : {
+        "tags" : [ "admin-analytics-controller" ],
+        "operationId" : "getQuestionAnalytics",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/analytics/performance" : {
+      "get" : {
+        "tags" : [ "admin-analytics-controller" ],
+        "operationId" : "getPerformanceAnalytics",
+        "parameters" : [ {
+          "name" : "preset",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        }, {
+          "name" : "startDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/analytics/exams" : {
+      "get" : {
+        "tags" : [ "admin-analytics-controller" ],
+        "operationId" : "getExamAnalytics",
+        "parameters" : [ {
+          "name" : "preset",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        }, {
+          "name" : "startDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "skill",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "ALL"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/questions/{id}/exams/{examId}" : {
+      "delete" : {
+        "tags" : [ "question-controller" ],
+        "operationId" : "unlinkQuestionFromExam",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "examId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/media/{id}" : {
+      "delete" : {
+        "tags" : [ "admin-media-controller" ],
+        "operationId" : "deleteMedia",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/exams/{id}/questions/{questionId}" : {
+      "delete" : {
+        "tags" : [ "admin-exam-controller" ],
+        "operationId" : "removeQuestionFromExam",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "questionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : { }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "Exam" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "isPublic" : {
+            "type" : "boolean"
+          },
+          "createdBy" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "created_at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "duration_minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "LearnerDocumentDto" : {
+        "type" : "object",
+        "properties" : {
+          "docType" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "header" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LearnerQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCode" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "optionA" : {
+            "type" : "string"
+          },
+          "optionB" : {
+            "type" : "string"
+          },
+          "optionC" : {
+            "type" : "string"
+          },
+          "optionD" : {
+            "type" : "string"
+          },
+          "part" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "stimulusId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusTitle" : {
+            "type" : "string"
+          },
+          "stimulusType" : {
+            "type" : "string"
+          },
+          "taskNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prepSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "responseSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "playLimit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hideOptionsDuringTest" : {
+            "type" : "boolean"
+          },
+          "hideContentDuringTest" : {
+            "type" : "boolean"
+          },
+          "passageText" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerDocumentDto"
+            }
+          },
+          "timeNote" : {
+            "type" : "string"
+          },
+          "keywords" : {
+            "type" : "string"
+          },
+          "audioUrl" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "levelId" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "LearnerStimulusDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusCode" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "stimulusType" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "contentText" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerDocumentDto"
+            }
+          },
+          "audioUrl" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PracticeStartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "mode" : {
+            "type" : "string"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "timed" : {
+            "type" : "boolean"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "selectedParts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "topicId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "levelId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "practiceToken" : {
+            "type" : "string"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimuli" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerStimulusDto"
+            }
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerQuestionDto"
+            }
+          }
+        }
+      },
+      "PartStatsDto" : {
+        "type" : "object",
+        "properties" : {
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "partName" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "answeredQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "accuracyPercent" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "SkillStatsDto" : {
+        "type" : "object",
+        "properties" : {
+          "skill" : {
+            "type" : "string"
+          },
+          "attemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "answeredQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "accuracyPercent" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "averageToeicScore" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bestToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SpeakingWritingStatsDto" : {
+        "type" : "object",
+        "properties" : {
+          "speakingAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "writingAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "speakingTasksTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "speakingTasksCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "writingTasksTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "writingTasksCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "evaluationMode" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StudentOverviewStatsDto" : {
+        "type" : "object",
+        "properties" : {
+          "totalSubmittedAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mcqAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalMcqQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalMcqCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mcqAccuracyPercent" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "averageMcqScore10" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bestToeicLrScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "latestToeicLrScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fullTestAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "practiceAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "listeningAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "readingAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "speakingAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "writingAttemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastAttemptAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "StudentRecentAttemptDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examTitle" : {
+            "type" : "string"
+          },
+          "examType" : {
+            "type" : "string"
+          },
+          "sectionMode" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "totalCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "listeningToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "readingToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "StudentStatsDto" : {
+        "type" : "object",
+        "properties" : {
+          "period" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "overview" : {
+            "$ref" : "#/components/schemas/StudentOverviewStatsDto"
+          },
+          "listening" : {
+            "$ref" : "#/components/schemas/SkillStatsDto"
+          },
+          "reading" : {
+            "$ref" : "#/components/schemas/SkillStatsDto"
+          },
+          "speakingWriting" : {
+            "$ref" : "#/components/schemas/SpeakingWritingStatsDto"
+          },
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PartStatsDto"
+            }
+          },
+          "weakestPart" : {
+            "$ref" : "#/components/schemas/PartStatsDto"
+          },
+          "weakestPartNote" : {
+            "type" : "string"
+          },
+          "trends" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TrendPointDto"
+            }
+          },
+          "recentAttempts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentRecentAttemptDto"
+            }
+          }
+        }
+      },
+      "TrendPointDto" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "attemptsCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mcqQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mcqCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "accuracyPercent" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "averageScore10" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "averageToeicLrScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiMessageDto" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExamInfoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerQuestionDto"
+            }
+          }
+        }
+      },
+      "LeaderboardEntryDto" : {
+        "type" : "object",
+        "properties" : {
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "toeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "listeningToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "readingToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "accuracyPercent" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "examTitle" : {
+            "type" : "string"
+          },
+          "achievedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currentUser" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "LeaderboardResponseDto" : {
+        "type" : "object",
+        "properties" : {
+          "limit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalRankedStudents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rankingPolicy" : {
+            "type" : "string"
+          },
+          "rankingDescription" : {
+            "type" : "string"
+          },
+          "tieBreakerRules" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaderboardEntryDto"
+            }
+          }
+        }
+      },
+      "HistoryListSchema" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HistorySummaryDto"
+            }
+          }
+        }
+      },
+      "HistorySummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examTitle" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "totalCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "examType" : {
+            "type" : "string"
+          },
+          "sectionMode" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "selectedParts" : {
+            "type" : "string"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "listeningToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "readingToeicScore" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReviewDetailSchema" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "resultId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examTitle" : {
+            "type" : "string"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/HistorySummaryDto"
+          },
+          "score" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "scoreToeic" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCorrect" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reviewQuestions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewQuestionDto"
+            }
+          },
+          "reviewStimuli" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewStimulusDto"
+            }
+          }
+        }
+      },
+      "ReviewDocumentDto" : {
+        "type" : "object",
+        "properties" : {
+          "docType" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "header" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "translationVi" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReviewQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCode" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "optionA" : {
+            "type" : "string"
+          },
+          "optionB" : {
+            "type" : "string"
+          },
+          "optionC" : {
+            "type" : "string"
+          },
+          "optionD" : {
+            "type" : "string"
+          },
+          "part" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "stimulusId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusTitle" : {
+            "type" : "string"
+          },
+          "stimulusType" : {
+            "type" : "string"
+          },
+          "taskNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prepSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "responseSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "playLimit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hideOptionsDuringTest" : {
+            "type" : "boolean"
+          },
+          "hideContentDuringTest" : {
+            "type" : "boolean"
+          },
+          "passageText" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewDocumentDto"
+            }
+          },
+          "timeNote" : {
+            "type" : "string"
+          },
+          "keywords" : {
+            "type" : "string"
+          },
+          "audioUrl" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "levelId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctAnswer" : {
+            "type" : "string"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "explanationDetail" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "transcriptEn" : {
+            "type" : "string"
+          },
+          "transcriptVi" : {
+            "type" : "string"
+          },
+          "translationVi" : {
+            "type" : "string"
+          },
+          "stimulusTranslationVi" : {
+            "type" : "string"
+          },
+          "sampleAnswer" : {
+            "type" : "string"
+          },
+          "rubric" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ReviewStimulusDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusCode" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "stimulusType" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "contentText" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewDocumentDto"
+            }
+          },
+          "translationVi" : {
+            "type" : "string"
+          },
+          "audioUrl" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "transcriptEn" : {
+            "type" : "string"
+          },
+          "transcriptVi" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExamSection" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sortOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ExamSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "isPublic" : {
+            "type" : "boolean"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partBreakdown" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamSection"
+            }
+          },
+          "skillGroup" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ExamDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "isPublic" : {
+            "type" : "boolean"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partBreakdown" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExamSection"
+            }
+          },
+          "skillGroup" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "stimuli" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerStimulusDto"
+            }
+          },
+          "filteredQuestionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LearnerQuestionDto"
+            }
+          }
+        }
+      },
+      "AdminQuestionDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionCode" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "optionA" : {
+            "type" : "string"
+          },
+          "optionB" : {
+            "type" : "string"
+          },
+          "optionC" : {
+            "type" : "string"
+          },
+          "optionD" : {
+            "type" : "string"
+          },
+          "part" : {
+            "type" : "string"
+          },
+          "partId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questionType" : {
+            "type" : "string"
+          },
+          "stimulusId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusOrder" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stimulusTitle" : {
+            "type" : "string"
+          },
+          "stimulusType" : {
+            "type" : "string"
+          },
+          "taskNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "prepSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "responseSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "playLimit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hideOptionsDuringTest" : {
+            "type" : "boolean"
+          },
+          "hideContentDuringTest" : {
+            "type" : "boolean"
+          },
+          "passageText" : {
+            "type" : "string"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewDocumentDto"
+            }
+          },
+          "timeNote" : {
+            "type" : "string"
+          },
+          "keywords" : {
+            "type" : "string"
+          },
+          "audioUrl" : {
+            "type" : "string"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "topicId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "levelId" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "correctAnswer" : {
+            "type" : "string"
+          },
+          "explanation" : {
+            "type" : "string"
+          },
+          "explanationDetail" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "transcriptEn" : {
+            "type" : "string"
+          },
+          "transcriptVi" : {
+            "type" : "string"
+          },
+          "translationVi" : {
+            "type" : "string"
+          },
+          "stimulusTranslationVi" : {
+            "type" : "string"
+          },
+          "sampleAnswer" : {
+            "type" : "string"
+          },
+          "rubric" : {
+            "type" : "string"
+          },
+          "skill" : {
+            "type" : "string"
+          },
+          "topicName" : {
+            "type" : "string"
+          },
+          "levelName" : {
+            "type" : "string"
+          },
+          "ownPassageText" : {
+            "type" : "string"
+          },
+          "ownAudioUrl" : {
+            "type" : "string"
+          },
+          "ownImageUrl" : {
+            "type" : "string"
+          },
+          "ownTranscriptEn" : {
+            "type" : "string"
+          },
+          "ownTranscriptVi" : {
+            "type" : "string"
+          },
+          "linkedExams" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : { }
+            }
+          },
+          "linkedExamCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hasExamResults" : {
+            "type" : "boolean"
+          }
+        }
+      }
+    }
+  }
+}

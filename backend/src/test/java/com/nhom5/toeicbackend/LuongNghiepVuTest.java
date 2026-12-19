@@ -37,21 +37,21 @@ class LuongNghiepVuTest {
         String email = "e2e_" + System.nanoTime() + "@gmail.com";
 
         // 1. Dang ky
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/register"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"pass_e2e\",\"fullName\":\"SV E2E\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
 
         // 2. Dang ky trung email -> 400
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/register"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"x\",\"fullName\":\"X\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
 
         // 3. Dang nhap -> lay userId
-        var loginResult = mockMvc.perform(post("/api/auth/login")
+        var loginResult = mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/login"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"" + email + "\",\"password\":\"pass_e2e\"}"))
                 .andExpect(status().isOk())
@@ -69,8 +69,7 @@ class LuongNghiepVuTest {
                 .andExpect(jsonPath("$.questions.length()").value(2));
 
         // 5. Nop bai
-        mockMvc.perform(post("/api/exam/submit")
-                        .session(studentSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, studentSession, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"maBaiLam\":1,\"userId\":" + userId + ",\"dsDapAnDaChon\":{\"1\":\"A\",\"2\":\"B\"}}"))
                 .andExpect(status().isOk())
@@ -86,7 +85,7 @@ class LuongNghiepVuTest {
     @Test
     @DisplayName("E2E_02: Tai khoan bi khoa khong dang nhap duoc")
     void testTaiKhoanBiKhoa() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/login"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"locked@gmail.com\",\"password\":\"abc123\"}"))
                 .andExpect(status().isUnauthorized())
@@ -96,7 +95,7 @@ class LuongNghiepVuTest {
     @Test
     @DisplayName("E2E_03: Admin dang nhap -> them cau hoi -> de thi co them cau")
     void testLuongAdminThemCauHoi() throws Exception {
-        MockHttpSession adminSession = (MockHttpSession) mockMvc.perform(post("/api/auth/login")
+        MockHttpSession adminSession = (MockHttpSession) mockMvc.perform(CsrfTestSupport.withAnonCsrf(mockMvc, post("/api/auth/login"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@gmail.com\",\"password\":\"123456\"}"))
                 .andExpect(status().isOk())
@@ -106,8 +105,7 @@ class LuongNghiepVuTest {
         int truoc = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM exams_questions WHERE exam_id = 1", Integer.class);
 
-        mockMvc.perform(post("/api/questions")
-                        .session(adminSession)
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, adminSession, post("/api/questions"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"examId":1,"content":"She _____ to work every day.","optionA":"go",

@@ -1,22 +1,32 @@
 package com.nhom5.toeicbackend.controller;
 
 import com.nhom5.toeicbackend.dao.ExamDAO;
+import com.nhom5.toeicbackend.dao.ExamDAOImpl;
+import com.nhom5.toeicbackend.dao.ExamSectionDAO;
 import com.nhom5.toeicbackend.dao.QuestionDAO;
+import com.nhom5.toeicbackend.dao.StimulusDAO;
+import com.nhom5.toeicbackend.dto.ExamDetailResponse;
+import com.nhom5.toeicbackend.dto.ExamSummaryDto;
+import com.nhom5.toeicbackend.dto.LearnerQuestionDto;
+import com.nhom5.toeicbackend.dto.LearnerStimulusDto;
+import com.nhom5.toeicbackend.dto.QuestionDtoMapper;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import com.nhom5.toeicbackend.model.Exam;
+import com.nhom5.toeicbackend.model.ExamSection;
+import com.nhom5.toeicbackend.model.Question;
+import com.nhom5.toeicbackend.service.AdminExamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/exams")
-@CrossOrigin(originPatterns = "*", allowCredentials = "true", exposedHeaders = "X-Total-Count")
 public class ExamController {
 
     @Autowired
@@ -25,7 +35,21 @@ public class ExamController {
     @Autowired
     private QuestionDAO questionDAO;
 
+    @Autowired(required = false)
+    private ExamSectionDAO examSectionDAO;
+
+    @Autowired(required = false)
+    private StimulusDAO stimulusDAO;
+
+    @Autowired(required = false)
+    private AdminExamService adminExamService;
+
     @GetMapping
+    @ApiResponse(
+            responseCode = "200",
+            description = "Danh sách đề thi công khai",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = ExamSummaryDto.class)))
+    )
     public ResponseEntity<?> getAll(
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
@@ -42,13 +66,14 @@ public class ExamController {
         }
 
         String keyword = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
-        List<Map<String, Object>> exams = new ArrayList<>();
-        for (Exam exam : examDAO.findAll()) {
+        List<ExamSummaryDto> exams = new ArrayList<>();
+        for (Exam exam : examDAO.findAllPublic()) {
             if (keyword.isEmpty()
+                    || containsIgnoreCase(exam.getExamCode(), keyword)
                     || containsIgnoreCase(exam.getTitle(), keyword)
                     || containsIgnoreCase(exam.getDescription(), keyword)) {
-                Map<String, Object> item = toResponse(exam);
-                String skillGroup = String.valueOf(item.get("skillGroup"));
+                ExamSummaryDto item = toSummaryDto(exam);
+                String skillGroup = item.skillGroup();
                 if (skill == null || skill.isBlank() || "all".equalsIgnoreCase(skill)
                         || "both".equals(skillGroup) || skill.equalsIgnoreCase(skillGroup)) {
                     exams.add(item);
@@ -69,31 +94,60 @@ public class ExamController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> getById(@PathVariable int id) {
-        return examDAO.findById(id)
-                .map(exam -> {
-                    Map<String, Object> response = toResponse(exam);
-                    response.put("questions", questionDAO.getCAUHOI(id).stream().map(question -> {
-                        Map<String, Object> item = new LinkedHashMap<>();
-                        item.put("id", question.getId());
-                        item.put("examId", question.getExamId());
-                        item.put("content", question.getContent());
-                        item.put("optionA", question.getOptionA());
-                        item.put("optionB", question.getOptionB());
-                        item.put("optionC", question.getOptionC());
-                        item.put("optionD", question.getOptionD());
-                        item.put("explanation", question.getExplanation());
-                        item.put("part", question.getPart());
-                        return item;
-                    }).toList());
-                    return ResponseEntity.ok(response);
-                })
-                .orElseGet(() -> {
-                    Map<String, Object> response = new LinkedHashMap<>();
-                    response.put("success", false);
-                    response.put("message", "Không tìm thấy đề thi có id = " + id);
-                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-                });
+    @ApiResponse(
+            responseCode = "200",
+            description = "Chi tiết đề thi công khai kèm câu hỏi & stimulus an toàn (ẩn đáp án)",
+            content = @Content(schema = @Schema(implementation = ExamDetailResponse.class))
+    )
+    public ResponseEntity<?> getById(
+            @PathVariable int id,
+            @RequestParam(required = false) String skill,
+            @RequestParam(required = false) String parts) {
+        Optional<Exam> examOpt = examDAO.findById(id)
+                .filter(e -> Boolean.TRUE.equals(e.getIsPublic()));
+        if (examOpt.isEmpty()) {
+            Map<String, Object> response = new LinkedHashMap<>();
+            response.put("success", false);
+            response.put("message", "Không tìm thấy đề thi có id = " + id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+        Exam exam = examOpt.get();
+        ExamSummaryDto summary = toSummaryDto(exam);
+        List<String> partFilter = parsePartsCsv(parts);
+        boolean hasFilter = (skill != null && !skill.isBlank()) || !partFilter.isEmpty();
+        List<Question> rawQuestions = hasFilter
+                ? questionDAO.findQuestionsForExamFiltered(id, skill, partFilter, null, null)
+                : questionDAO.getCAUHOI(id);
+
+        Set<Integer> stimIds = new LinkedHashSet<>();
+        for (Question q : rawQuestions) {
+            if (q.getStimulusId() != null) {
+                stimIds.add(q.getStimulusId());
+            }
+        }
+        List<LearnerStimulusDto> safeStimuli = (stimulusDAO != null && !stimIds.isEmpty())
+                ? stimulusDAO.findByIds(stimIds).stream().map(QuestionDtoMapper::toLearnerStimulusDto).toList()
+                : List.of();
+        List<LearnerQuestionDto> safeQuestions = rawQuestions.stream()
+                .map(QuestionDtoMapper::toLearnerDto)
+                .toList();
+
+        return ResponseEntity.ok(new ExamDetailResponse(
+                summary.id(),
+                summary.examCode(),
+                summary.title(),
+                summary.description(),
+                summary.durationMinutes(),
+                summary.isPublic(),
+                summary.questionCount(),
+                summary.partBreakdown(),
+                summary.sections(),
+                summary.skillGroup(),
+                summary.createdAt(),
+                safeStimuli,
+                safeQuestions.size(),
+                safeQuestions
+        ));
     }
 
     @PostMapping
@@ -101,6 +155,14 @@ public class ExamController {
         String error = validateAndNormalizeExam(exam);
         if (error != null) {
             return errorResponse(HttpStatus.BAD_REQUEST, error);
+        }
+        if (exam.getExamCode() != null && !exam.getExamCode().isBlank()) {
+            String code = exam.getExamCode().trim();
+            if (ExamDAOImpl.PROTECTED_MOCK_TEST_01_CODE.equalsIgnoreCase(code)
+                    || examDAO.findByExamCode(code).isPresent()) {
+                return errorResponse(HttpStatus.CONFLICT, "Mã đề thi \"" + code + "\" đã tồn tại hoặc đang được bảo vệ.");
+            }
+            exam.setExamCode(code);
         }
         int rows = examDAO.save(exam);
         if (rows <= 0) {
@@ -114,13 +176,41 @@ public class ExamController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Map<String, Object>> update(@PathVariable int id, @RequestBody Exam exam) {
-        if (examDAO.findById(id).isEmpty()) {
+        Optional<Exam> existingOpt = examDAO.findById(id);
+        if (existingOpt.isEmpty()) {
             return errorResponse(HttpStatus.NOT_FOUND, "Không tìm thấy đề thi có id = " + id);
+        }
+        Exam existing = existingOpt.get();
+        if (ExamDAOImpl.PROTECTED_MOCK_TEST_01_CODE.equalsIgnoreCase(existing.getExamCode())) {
+            return errorResponse(HttpStatus.CONFLICT,
+                    "Đề thi chuẩn GoToeic – Mock Test 01 được bảo vệ, không thể chỉnh sửa.");
         }
         String error = validateAndNormalizeExam(exam);
         if (error != null) {
             return errorResponse(HttpStatus.BAD_REQUEST, error);
         }
+        if (exam.getExamCode() != null && !exam.getExamCode().isBlank()) {
+            String code = exam.getExamCode().trim();
+            Optional<Exam> dup = examDAO.findByExamCode(code);
+            if (ExamDAOImpl.PROTECTED_MOCK_TEST_01_CODE.equalsIgnoreCase(code)
+                    || (dup.isPresent() && !dup.get().getId().equals(id))) {
+                return errorResponse(HttpStatus.CONFLICT, "Mã đề thi \"" + code + "\" đã tồn tại.");
+            }
+            exam.setExamCode(code);
+        } else {
+            exam.setExamCode(existing.getExamCode());
+        }
+        boolean resolvedPublic = exam.getIsPublic() != null
+                ? exam.getIsPublic()
+                : Boolean.TRUE.equals(existing.getIsPublic());
+        if (resolvedPublic && !Boolean.TRUE.equals(existing.getIsPublic()) && adminExamService != null) {
+            try {
+                adminExamService.validatePublishReadiness(id, exam.getExamCode(), exam.getTitle(), exam.getDurationMinutes());
+            } catch (AdminExamService.ApiValidationException ex) {
+                return errorResponse(ex.getStatus(), ex.getMessage());
+            }
+        }
+        exam.setIsPublic(resolvedPublic);
         exam.setId(id);
         int rows = examDAO.update(exam);
         if (rows <= 0) {
@@ -134,10 +224,19 @@ public class ExamController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> delete(@PathVariable int id) {
-        if (examDAO.findById(id).isEmpty()) {
+        Optional<Exam> existingOpt = examDAO.findById(id);
+        if (existingOpt.isEmpty()) {
             return errorResponse(HttpStatus.NOT_FOUND, "Không tìm thấy đề thi có id = " + id);
         }
-        int rows = examDAO.delete(id);
+        if (ExamDAOImpl.PROTECTED_MOCK_TEST_01_CODE.equalsIgnoreCase(existingOpt.get().getExamCode())) {
+            return errorResponse(HttpStatus.CONFLICT,
+                    "Đề thi chuẩn GoToeic – Mock Test 01 được bảo vệ, không thể xóa.");
+        }
+        if (examDAO.hasDependentSubmissions(id)) {
+            return errorResponse(HttpStatus.CONFLICT,
+                    "Không thể xóa đề thi đã có lịch sử làm bài. Vui lòng chuyển sang trạng thái ẩn (isPublic = false).");
+        }
+        int rows = examDAO.deleteWithCleanup(id);
         if (rows <= 0) {
             return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Xóa đề thi thất bại");
         }
@@ -145,6 +244,19 @@ public class ExamController {
         response.put("success", true);
         response.put("message", "Xóa đề thi thành công");
         return ResponseEntity.ok(response);
+    }
+
+    private List<String> parsePartsCsv(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String token : csv.split(",")) {
+            if (!token.isBlank()) {
+                out.add(token.trim());
+            }
+        }
+        return out;
     }
 
     private String validateAndNormalizeExam(Exam exam) {
@@ -166,22 +278,36 @@ public class ExamController {
         return ResponseEntity.status(status).body(response);
     }
 
-    private Map<String, Object> toResponse(Exam exam) {
-        Map<String, Object> response = new LinkedHashMap<>();
-        List<com.nhom5.toeicbackend.model.Question> questions = questionDAO.getCAUHOI(exam.getId());
+    private ExamSummaryDto toSummaryDto(Exam exam) {
+        List<Question> questions = questionDAO.getCAUHOI(exam.getId());
         boolean hasListeningReading = questions.stream().anyMatch(q -> q.getPart() != null
                 && q.getPart().toLowerCase(Locale.ROOT).matches(".*(listening|reading|part [1-7]|nghe|đọc).*"));
         boolean hasSpeakingWriting = questions.stream().anyMatch(q -> q.getPart() != null
                 && q.getPart().toLowerCase(Locale.ROOT).matches(".*(speaking|writing|nói|viết).*"));
-        response.put("id", exam.getId());
-        response.put("title", exam.getTitle());
-        response.put("description", exam.getDescription());
-        response.put("durationMinutes", exam.getDurationMinutes());
-        response.put("questionCount", questions.size());
-        response.put("skillGroup", hasListeningReading && hasSpeakingWriting ? "both"
-                : hasSpeakingWriting ? "sw" : "lr");
-        response.put("createdAt", exam.getCreatedAt());
-        return response;
+
+        Map<String, Integer> partBreakdown = new LinkedHashMap<>();
+        for (Question q : questions) {
+            String p = q.getPart() != null ? q.getPart() : "Other";
+            partBreakdown.put(p, partBreakdown.getOrDefault(p, 0) + 1);
+        }
+
+        List<ExamSection> sections = examSectionDAO != null ? examSectionDAO.findByExamId(exam.getId()) : List.of();
+        String skillGroup = hasListeningReading && hasSpeakingWriting ? "both"
+                : hasSpeakingWriting ? "sw" : "lr";
+
+        return new ExamSummaryDto(
+                exam.getId(),
+                exam.getExamCode(),
+                exam.getTitle(),
+                exam.getDescription(),
+                exam.getDurationMinutes(),
+                exam.getIsPublic() == null || exam.getIsPublic(),
+                questions.size(),
+                partBreakdown,
+                sections,
+                skillGroup,
+                exam.getCreatedAt()
+        );
     }
 
     private boolean containsIgnoreCase(String value, String keyword) {

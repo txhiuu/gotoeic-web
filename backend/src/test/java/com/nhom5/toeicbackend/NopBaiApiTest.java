@@ -29,11 +29,7 @@ class NopBaiApiTest {
     private MockMvc mockMvc;
 
     private MockHttpSession loginStudent() throws Exception {
-        return (MockHttpSession) mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"student@gmail.com\",\"password\":\"123456\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getRequest().getSession(false);
+        return CsrfTestSupport.loginWithCsrf(mockMvc, "student@gmail.com", "123456");
     }
 
     @Autowired
@@ -52,9 +48,9 @@ class NopBaiApiTest {
     @DisplayName("TC_API_NB_01: Dung het -> 10 diem, 2/2 cau, ket qua duoc luu vao DB")
     void testNopBaiDungHet_LuuKetQua() throws Exception {
         int truoc = demKetQua(2);
+        MockHttpSession session = loginStudent();
 
-        mockMvc.perform(post("/api/exam/submit")
-                        .session(loginStudent())
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, session, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {"1": "A", "2": "a"}}
@@ -78,8 +74,8 @@ class NopBaiApiTest {
     @Test
     @DisplayName("TC_API_NB_02: Dung 1/2 -> 5 diem, luu dung so cau dung")
     void testNopBaiDungMotNua() throws Exception {
-        mockMvc.perform(post("/api/exam/submit")
-                        .session(loginStudent())
+        MockHttpSession session = loginStudent();
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, session, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {"1": "A", "2": "C"}}
@@ -97,9 +93,9 @@ class NopBaiApiTest {
     @DisplayName("TC_API_NB_03: Nop bai trang -> 0 diem, van luu ket qua")
     void testNopBaiTrang() throws Exception {
         int truoc = demKetQua(2);
+        MockHttpSession session = loginStudent();
 
-        mockMvc.perform(post("/api/exam/submit")
-                        .session(loginStudent())
+        mockMvc.perform(CsrfTestSupport.withCsrf(mockMvc, session, post("/api/exam/submit"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"maBaiLam": 1, "userId": 2, "dsDapAnDaChon": {}}
